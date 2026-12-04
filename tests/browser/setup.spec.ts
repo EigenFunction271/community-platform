@@ -48,3 +48,43 @@ test("mobile wizard has no horizontal overflow", async ({ page }) => {
     fullPage: true,
   });
 });
+test("profile answers keep their question after the organizer changes the form", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "My profile", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Join community", exact: true })
+    .click();
+  await page
+    .getByLabel("Display name", { exact: true })
+    .fill("Preview builder");
+  const answer = page
+    .locator(".tool-panel label")
+    .filter({ hasText: "Private answer. It will not appear" })
+    .first()
+    .locator("textarea");
+  await answer.fill("Original private answer");
+  await page.getByRole("button", { name: "Save profile", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Profile saved");
+  await page.getByRole("button", { name: "Site setup", exact: true }).click();
+  await page.getByRole("button", { name: /Your community/ }).click();
+  await page.getByLabel("Profile questions").fill("A replacement question?");
+  await page.getByRole("button", { name: "Save draft", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Draft saved");
+  await page.getByRole("button", { name: "My profile", exact: true }).click();
+  await expect(page.getByLabel("A replacement question?")).toHaveValue("");
+  await expect(
+    page.getByText("Earlier question. Your answer remains private."),
+  ).toBeVisible();
+
+  await expect(page.locator("textarea").last()).toHaveValue(
+    "Original private answer",
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+});

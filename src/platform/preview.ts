@@ -1,6 +1,7 @@
 import { validateConfig } from "../../shared/community.ts";
 import type { Preset } from "../../shared/community.ts";
 import type { Platform, SiteState } from "./contracts.ts";
+import { previewFeatures } from "./preview-features.ts";
 
 export function previewPlatform(preset: Preset): Platform {
   const key = `community-platform.preview.v1.${preset}`;
@@ -20,6 +21,7 @@ export function previewPlatform(preset: Preset): Platform {
     return state;
   }
   return {
+    ...previewFeatures(preset, read),
     preset,
     mode: "preview",
     access: async () => ({ signedIn: true, owner: true, initialized: true }),

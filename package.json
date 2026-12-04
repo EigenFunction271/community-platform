@@ -14,6 +14,7 @@
     "check": "tsc --noEmit",
     "test": "vitest run",
     "test:browser": "playwright test",
+    "test:supabase": "playwright test -c playwright.supabase.config.ts",
     "test:sql": "node scripts/test-sql.ts",
     "setup": "node scripts/setup.ts",
     "setup:status": "node scripts/doctor.ts",

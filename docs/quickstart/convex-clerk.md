@@ -20,3 +20,5 @@ The server checks the current verified identity. The first sign-in receives no o
 Inspect `npx convex dev --help` and `npx convex env set --help` before using flags. Anonymous local Convex is suitable for schema and function checks. It still needs an actual configured Clerk issuer to verify real sign-ins.
 
 Follow the [Convex and Clerk guide](https://docs.convex.dev/auth/clerk). For production, Clerk requires a domain you control. Use production keys, the production issuer, and a separate deployment. Do not publish a production site using development authentication.
+
+Member profiles, admission, events, and reviewed Luma imports use the same interface as Supabase. Follow the [Luma guide](../luma.md) to set server credentials. Local Convex compilation and synthetic identity tests do not verify a real Clerk session.

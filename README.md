@@ -2,7 +2,7 @@
 
 A community-owned site with a setup wizard, configurable modules, and starter templates. Supabase is the default. Convex with Clerk is the second preset.
 
-This is the first setup foundation. It has real owner-controlled settings persistence for both backends. It is not a complete member management product yet.
+The current build includes owner settings, member profiles, admission, events, and reviewed Luma imports for both backends. It is an early development release.
 
 ## Try the wizard
 
@@ -36,14 +36,20 @@ Both presets use the same wizard, validation, templates, and UI. Only the select
 - Verified account and one-use secret checks for owner initialization.
 - Non-secret settings download.
 - Setup planning, configuration diagnostics, and agent-readable JSON reports.
+- Open, approval, and invitation-only membership.
+- Private profile drafts and member-selected public fields.
+- Published events, registration, check-in, and organizer confirmation.
+- Reviewed Luma CSV and calendar API imports with repeat-safe apply.
 - Supabase migrations and Convex backend functions.
 - Backend permission, domain, CLI, and browser tests.
 
 ## Current limits
 
-Module choices currently control settings and displayed site sections. Member profile editing, event administration, project administration, admission workflows, and email delivery are not implemented. The wizard labels these limits. Interface text is English; locale and time zone are saved for date formatting.
+Members can save private profiles and publish selected fields. Owners can approve membership, publish events, and confirm attendance. Luma CSV imports and server API reads use a preview and apply workflow. See the [Luma guide](docs/luma.md).
 
-Luma, AISEA, and Malaysian.AI have connection cards marked Planned. They make no network calls. There is no guest import, profile import/export, or continuous synchronization yet. Settings download is not a portable member profile.
+Project administration, email delivery, and portable profile exchange remain planned. AISEA and Malaysian.AI connection cards make no network calls. Settings download is not a portable member profile. Interface text is English. Locale and time zone control date formatting.
+
+The current role model has one owner. Luma imports support up to 200 guests per batch. API reads are manual. Production use still needs deployment checks, a retention process for expired previews, and backup and restore procedures.
 
 The setup helper writes local configuration. It does not provision provider accounts or deploy schemas. The guides cover those steps. Connected mode requires the selected backend and authentication configuration.
 
@@ -59,6 +65,8 @@ npm run doctor -- --json
 Browser checks use Playwright. Install its Chromium browser with `npx playwright install chromium`, then run `npm run test:browser`.
 
 `npm run test:sql` creates a temporary Postgres instance. It needs `initdb`, `pg_ctl`, and `psql`. It never connects to a configured community database. The fixture simulates Supabase Auth at the database boundary. It does not test a hosted sign-in flow.
+
+`npm run test:supabase` tests actual local Supabase email sign-in and the member, event, and CSV paths. See [local verification](docs/testing.md) for the isolated stack setup.
 
 ## Project status
 

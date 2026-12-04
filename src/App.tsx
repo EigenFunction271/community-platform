@@ -10,6 +10,7 @@ import {
   type CommunityConfig,
 } from "../shared/community.ts";
 import type { Access, Platform, SiteState } from "./platform/contracts.ts";
+import { CommunityTools } from "./CommunityTools.tsx";
 
 const steps = [
   "Starting template",
@@ -23,7 +24,7 @@ const connectorInfo = [
     name: "Luma",
     kind: "Events and guest records",
     detail:
-      "CSV and calendar API imports are on the next milestone. Registration and confirmed attendance will stay separate.",
+      "Review a CSV or fetch an event from your Luma calendar. Apply the private guest records in Events. Source check-in stays separate from confirmed attendance.",
   },
   {
     name: "AISEA",
@@ -55,6 +56,18 @@ export function App({
   const [showSite, setShowSite] = useState(false);
   const [email, setEmail] = useState("");
   const [secret, setSecret] = useState("");
+  const [toolsView, setToolsView] = useState<
+    "profile" | "events" | "members" | "directory" | null
+  >(null);
+  const [authRevision, setAuthRevision] = useState(0);
+  useEffect(() => {
+    setNotice("");
+    setError("");
+  }, [toolsView]);
+  useEffect(
+    () => platform.onAuthChange?.(() => setAuthRevision((n) => n + 1)),
+    [platform],
+  );
   const heading = useRef<HTMLHeadingElement>(null);
   const draftKey = `community-platform.draft.${platform.mode}.${platform.preset}.${location.host}`;
   useEffect(() => {
@@ -65,6 +78,7 @@ export function App({
         const state = await platform.load();
         if (!active) return;
         setAccess(permissions);
+        if (permissions.authError) setError(permissions.authError);
         setSaved(state);
         if (state) setConfig(validateConfig(state.config, platform.preset));
         if (permissions.owner) {
@@ -94,7 +108,7 @@ export function App({
     return () => {
       active = false;
     };
-  }, [platform, draftKey]);
+  }, [platform, draftKey, authRevision]);
   function edit(next: CommunityConfig) {
     setConfig(next);
     setNotice("");
@@ -180,6 +194,7 @@ export function App({
           className="wordmark"
           onClick={(e) => {
             e.preventDefault();
+            setToolsView(null);
             setShowSite(false);
           }}
         >
@@ -200,7 +215,10 @@ export function App({
           {owner && (
             <button
               className="text-button"
-              onClick={() => setShowSite(!showSite)}
+              onClick={() => {
+                setToolsView(null);
+                setShowSite(!showSite);
+              }}
             >
               {showSite ? "Back to setup" : "Preview site"}{" "}
               <span aria-hidden="true">↗</span>
@@ -208,6 +226,57 @@ export function App({
           )}
         </div>
       </header>
+      {access && access.initialized && (
+        <nav className="community-nav" aria-label="Community tools">
+          <button
+            onClick={() => {
+              setToolsView(null);
+              setShowSite(true);
+            }}
+          >
+            Community home
+          </button>
+          {config.modules.includes("profiles") && (
+            <>
+              <button onClick={() => setToolsView("directory")}>Members</button>
+              <button onClick={() => setToolsView("profile")}>
+                My profile
+              </button>
+            </>
+          )}
+          {config.modules.includes("events") && (
+            <button onClick={() => setToolsView("events")}>Events</button>
+          )}
+          {owner && (
+            <>
+              <button onClick={() => setToolsView("members")}>
+                Membership review
+              </button>
+              <button
+                onClick={() => {
+                  setToolsView(null);
+                  setShowSite(false);
+                }}
+              >
+                Site setup
+              </button>
+            </>
+          )}
+          {access.signedIn && platform.mode === "connected" && (
+            <button
+              onClick={() =>
+                void run(async () => {
+                  await platform.signOut();
+                  setToolsView(null);
+                  setShowSite(true);
+                })
+              }
+            >
+              Sign out
+            </button>
+          )}
+        </nav>
+      )}
       {platform.mode === "preview" && (
         <div className="preview-note">
           Try the setup on this browser. No accounts, emails, or external
@@ -230,18 +299,25 @@ export function App({
         </main>
       )}
       {access && !owner && (
-        <section className="access-panel" aria-label="Organizer access">
+        <section
+          className="access-panel"
+          aria-label="Member and organizer access"
+        >
           <div>
-            <span className="eyebrow">Organizer access</span>
+            <span className="eyebrow">Member and organizer access</span>
             <h2>
               {access.initialized
-                ? "Sign in to manage this community"
+                ? access.signedIn
+                  ? "You are signed in"
+                  : "Sign in to your community"
                 : "Connect your owner account"}
             </h2>
             <p>
               {access.initialized && access.signedIn
-                ? "This account does not have owner access."
-                : "A verified account and the installation secret are needed for first-time owner setup."}
+                ? "Membership and public profile sharing remain your choice."
+                : access.initialized
+                  ? "Use your email to join or manage your member profile."
+                  : "A verified account and the installation secret are needed for first-time owner setup."}
             </p>
           </div>
           <form
@@ -298,7 +374,7 @@ export function App({
               </button>
             </form>
           )}
-          {access.signedIn && (
+          {access.signedIn && !access.initialized && (
             <button
               className="text-button"
               disabled={busy}
@@ -314,10 +390,19 @@ export function App({
           )}
         </section>
       )}
-      {access && (showSite || !owner) ? (
+      {access && toolsView ? (
+        <CommunityTools
+          key={`${toolsView}.${authRevision}`}
+          platform={platform}
+          owner={owner}
+          signedIn={access.signedIn}
+          config={config}
+          view={toolsView}
+        />
+      ) : access && (showSite || !owner) ? (
         <SitePreview
           config={config}
-          example={owner}
+          example={owner && platform.mode === "preview"}
           published={saved?.published ?? false}
         />
       ) : (
@@ -558,9 +643,8 @@ export function App({
                     </label>
                   ))}
                   <p className="fine-print">
-                    This first build saves module preferences and controls the
-                    site sections. Member tools, imports, and delivery are the
-                    next milestones.
+                    Profiles and events now have member tools. Project tools,
+                    email delivery, and profile exchange are still planned.
                   </p>
                 </div>
               )}
@@ -576,15 +660,16 @@ export function App({
                         <span className="eyebrow">{c.kind}</span>
                         <p>{c.detail}</p>
                       </div>
-                      <span className="planned-badge">Planned</span>
+                      <span className="planned-badge">
+                        {c.name === "Luma" ? "Available in Events" : "Planned"}
+                      </span>
                     </article>
                   ))}
                   <div className="principle-note">
                     <h3>You choose what moves.</h3>
                     <p>
-                      Imports will not publish profiles, subscribe guests, or
-                      send email. Members will choose the profile fields they
-                      share.
+                      Imports do not publish profiles, subscribe guests, or send
+                      email. Members will choose the profile fields they share.
                     </p>
                   </div>
                 </div>
@@ -636,7 +721,7 @@ export function App({
                   <p className="principle-note">
                     {platform.mode === "preview"
                       ? "You are in local preview. Publishing here saves a preview on this browser. Connect your backend before opening a real site."
-                      : "Publishing opens the community information page. Member tools and admission workflows are still in development."}
+                      : "Publishing opens the community site with the selected membership rules and modules."}
                   </p>
                   <button
                     className="button"
@@ -791,7 +876,7 @@ function SitePreview({
               </div>
             </div>
           ) : (
-            <p>New sessions will appear here.</p>
+            <p>Open Events in the community menu to see published sessions.</p>
           )}
         </section>
       )}

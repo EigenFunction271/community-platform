@@ -1,0 +1,352 @@
+import {
+  test,
+  expect,
+  type Page,
+  type APIRequestContext,
+} from "@playwright/test";
+import { randomBytes, createHash } from "node:crypto";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { createClient } from "@supabase/supabase-js";
+const s = JSON.parse(readFileSync(".setup/supabase-status.json", "utf8"));
+if (
+  s.API_URL !== "http://127.0.0.1:55321" ||
+  !["127.0.0.1", "localhost"].includes(new URL(s.DB_URL).hostname)
+)
+  throw new Error("Test only against the isolated local stack.");
+const statePath = ".setup/supabase-e2e.json";
+const state: { secret: string; owner: string } = existsSync(statePath)
+  ? JSON.parse(readFileSync(statePath, "utf8"))
+  : {
+      secret: randomBytes(32).toString("hex"),
+      owner: `owner-${Date.now()}@example.test`,
+    };
+writeFileSync(statePath, JSON.stringify(state), { mode: 0o600 });
+function sql(query: string) {
+  const r = spawnSync("psql", [s.DB_URL, "-v", "ON_ERROR_STOP=1", "-At"], {
+    encoding: "utf8",
+    input: query,
+  });
+  if (r.status !== 0) throw new Error(r.stderr);
+  return r.stdout.trim();
+}
+async function emailSignIn(
+  page: Page,
+  request: APIRequestContext,
+  address: string,
+) {
+  const beforeResponse = await request.get(
+    "http://127.0.0.1:55324/api/v1/messages",
+  );
+  const previous = new Set(
+    ((await beforeResponse.json()).messages as { ID: string }[]).map(
+      (m) => m.ID,
+    ),
+  );
+  await page.goto("/");
+  await page.getByLabel("Email", { exact: true }).fill(address);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Check your email");
+  let id = "";
+  await expect
+    .poll(
+      async () => {
+        const response = await request.get(
+          "http://127.0.0.1:55324/api/v1/messages",
+        );
+        const messages = (await response.json()).messages as {
+          ID: string;
+          To: { Address: string }[];
+        }[];
+        id =
+          messages.find(
+            (m) =>
+              !previous.has(m.ID) && m.To.some((to) => to.Address === address),
+          )?.ID ?? "";
+        return !!id;
+      },
+      { timeout: 30000 },
+    )
+    .toBe(true);
+  const response = await request.get(
+    `http://127.0.0.1:55324/api/v1/message/${id}`,
+  );
+  const message = await response.json();
+  const html = message.HTML as string;
+  const encoded = html.match(/href="([^"]*\/auth\/v1\/verify[^"]*)"/)?.[1];
+  if (!encoded) throw new Error("Test email has no verification link.");
+  const link = encoded.replaceAll("&amp;", "&");
+  if (new URL(link).origin !== s.API_URL)
+    throw new Error("Unexpected sign-in link origin.");
+  await page.goto(link);
+  await expect(
+    page.getByRole("button", { name: "Sign out", exact: true }),
+  ).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          location.search.includes("code=") ||
+          location.hash.includes("access_token="),
+      ),
+    )
+    .toBe(false);
+  return link;
+}
+async function edgeProbe(
+  page: Page,
+  request: APIRequestContext,
+  status: number,
+  message: string,
+) {
+  if (process.env.TEST_LUMA_EDGE !== "1") return;
+  const token = await page.evaluate(() => {
+    const key = Object.keys(localStorage).find((k) =>
+      /^sb-.+-auth-token$/.test(k),
+    );
+    return key ? JSON.parse(localStorage.getItem(key)!).access_token : null;
+  });
+  if (!token) throw new Error("Missing local test session.");
+  const response = await request.post(s.API_URL + "/functions/v1/luma", {
+    headers: {
+      Origin: "http://127.0.0.1:5174",
+      apikey: s.ANON_KEY,
+      Authorization: "Bearer " + token,
+    },
+    data: { eventId: null, sourceEventId: "evt-test" },
+  });
+  expect(response.status()).toBe(status);
+  expect((await response.json()).error).toContain(message);
+}
+test("Supabase email sign-in, owner setup, profiles, events, and reviewed Luma CSV", async ({
+  page,
+  browser,
+  request,
+}) => {
+  const hash = createHash("sha256").update(state.secret).digest("hex");
+  const existing = sql(
+    "select coalesce(owner_id::text,'') from private.installation where singleton;",
+  );
+  if (existing) {
+    const owner = sql(
+      `select email from auth.users where id='${existing}'::uuid;`,
+    );
+    if (owner !== state.owner)
+      throw new Error(
+        "This test stack has a different owner. Do not overwrite it.",
+      );
+  } else
+    sql(
+      `update private.installation set bootstrap_hash='${hash}' where singleton and owner_id is null;`,
+    );
+  await emailSignIn(page, request, state.owner);
+  if (!existing) {
+    await page
+      .getByLabel("Installation secret", { exact: true })
+      .fill(state.secret);
+    await page
+      .getByRole("button", { name: "Set up owner access", exact: true })
+      .click();
+  }
+  await page.getByRole("button", { name: "Site setup", exact: true }).click();
+  await page.getByRole("button", { name: /Review and launch/ }).click();
+  await page
+    .getByRole("button", { name: "Publish community settings", exact: true })
+    .click();
+  await expect(page.getByRole("status")).toContainText("published");
+  await edgeProbe(page, request, 400, "Set the server Luma key");
+  await page.getByRole("button", { name: "My profile", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Join community", exact: true })
+    .or(page.getByLabel("Display name", { exact: true }))
+    .first()
+    .waitFor();
+  if (
+    await page
+      .getByRole("button", { name: "Join community", exact: true })
+      .isVisible()
+  )
+    await page
+      .getByRole("button", { name: "Join community", exact: true })
+      .click();
+  await page.getByLabel("Display name", { exact: true }).fill("Test organizer");
+  await page.getByRole("button", { name: "Save profile", exact: true }).click();
+  await page.getByRole("button", { name: "Events", exact: true }).click();
+  const title = `Test event ${Date.now()}`;
+  await page.getByLabel("Event title", { exact: true }).fill(title);
+  await page.getByLabel("Start, UTC", { exact: true }).fill("2026-12-10T10:00");
+  await page.getByLabel("End, UTC", { exact: true }).fill("2026-12-10T12:00");
+  await page.getByLabel("Publish this event to the selected audience").check();
+  await page.getByRole("button", { name: "Save event", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Event saved");
+  const memberName = `Test builder ${Date.now()}`;
+  const memberEmail = `member-${Date.now()}@example.test`;
+  const context = await browser.newContext();
+  const member = await context.newPage();
+  const link = await emailSignIn(member, request, memberEmail);
+  await edgeProbe(member, request, 403, "Owner access");
+  await member.reload();
+  await expect(
+    member.getByRole("button", { name: "Sign out", exact: true }),
+  ).toBeVisible();
+  await expect(
+    member.getByRole("button", { name: "Site setup", exact: true }),
+  ).toHaveCount(0);
+  await member.getByRole("button", { name: "My profile", exact: true }).click();
+  await member
+    .getByRole("button", { name: "Join community", exact: true })
+    .click();
+  await member.getByLabel("Display name", { exact: true }).fill(memberName);
+  await member
+    .getByLabel("About you", { exact: true })
+    .fill("Private biography");
+  await member
+    .getByRole("button", { name: "Save profile", exact: true })
+    .click();
+  await expect(member.getByRole("status")).toContainText("Profile saved");
+  await page.getByRole("button", { name: "Members", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: memberName, exact: true }),
+  ).toHaveCount(0);
+  await member
+    .getByLabel("Publish my selected profile fields and display name")
+    .check();
+  await member
+    .getByRole("button", { name: "Save profile", exact: true })
+    .click();
+  await expect(member.getByRole("status")).toContainText("Profile saved");
+  await page.getByRole("button", { name: "Events", exact: true }).click();
+  await page.getByRole("button", { name: "Members", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: memberName, exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Private biography", { exact: true }),
+  ).toHaveCount(0);
+  await member.getByRole("button", { name: "Events", exact: true }).click();
+  const memberEvent = member
+    .locator("article")
+    .filter({ has: member.getByRole("heading", { name: title, exact: true }) });
+  await memberEvent
+    .getByRole("button", { name: "Register", exact: true })
+    .click();
+  await expect(member.getByRole("status")).toContainText("Registered");
+  await memberEvent
+    .getByRole("button", { name: "Check in", exact: true })
+    .click();
+  await expect(member.getByRole("status")).toContainText(
+    "Organizer confirmation is separate",
+  );
+  await page.getByRole("button", { name: "Events", exact: true }).click();
+  const ownerEvent = page
+    .locator("article")
+    .filter({ has: page.getByRole("heading", { name: title, exact: true }) });
+  await ownerEvent
+    .getByRole("button", { name: "Guest roster and Luma import", exact: true })
+    .click();
+  await expect(
+    page.getByRole("cell").filter({ hasText: /^Unconfirmed/ }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Confirm attendance", exact: true })
+    .click();
+  await expect(page.getByRole("status")).toContainText("confirmation updated");
+  await page
+    .getByLabel("Luma event ID", { exact: true })
+    .fill(`evt-test-${Date.now()}`);
+  await page
+    .getByLabel("CSV text", { exact: true })
+    .fill(
+      `guest_id,name,email,status,checked_in\nguest-test,${memberName},${memberEmail},approved,true`,
+    );
+  await page
+    .getByRole("button", { name: "Preview CSV import", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", {
+      name: "Review 1 private guest records",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Apply reviewed import", exact: true })
+    .click();
+  await expect(page.getByRole("status")).toContainText("No emails");
+  await member.getByRole("button", { name: "My profile", exact: true }).click();
+  await member
+    .getByRole("button", {
+      name: "Claim imported history for my verified email",
+      exact: true,
+    })
+    .click();
+  await expect(member.getByRole("status")).toContainText(
+    "No attendance was added or confirmed",
+  );
+  const anon = createClient(s.API_URL, s.PUBLISHABLE_KEY ?? s.ANON_KEY, {
+    auth: { persistSession: false },
+  });
+  const result = await anon.rpc("community_features", { p_query: {} });
+  expect(result.error).toBeNull();
+  expect(JSON.stringify(result.data)).not.toContain(memberEmail);
+  expect(JSON.stringify(result.data)).not.toContain("Private biography");
+  const forbidden = await anon.rpc("community_luma_api_stage", {
+    p_actor: existing || null,
+    p_event_id: null,
+    p_snapshot: {},
+  });
+  expect(forbidden.error).not.toBeNull();
+  const server = createClient(s.API_URL, s.SERVICE_ROLE_KEY, {
+    auth: { persistSession: false },
+  });
+  const ownerId =
+    existing ||
+    sql("select owner_id::text from private.installation where singleton;");
+  const staged = await server.rpc("community_luma_api_stage", {
+    p_actor: ownerId,
+    p_event_id: null,
+    p_snapshot: {
+      sourceEventId: await page
+        .getByLabel("Luma event ID", { exact: true })
+        .inputValue(),
+      calendarId: "cal-test",
+      event: null,
+      guests: [],
+      complete: true,
+      origin: "api",
+    },
+  });
+  expect(staged.error).toBeNull();
+  expect(staged.data.id).toBeTruthy();
+
+  await member.getByRole("button", { name: "Sign out", exact: true }).click();
+  await expect(
+    member.getByRole("button", { name: "Sign in", exact: true }),
+  ).toBeVisible();
+  await member.reload();
+  await expect(
+    member.getByRole("button", { name: "Sign out", exact: true }),
+  ).toHaveCount(0);
+  await member.goto(link);
+  await expect(member.getByRole("alert")).toContainText("Request a new link");
+  await expect(
+    member.getByRole("button", { name: "Sign in", exact: true }),
+  ).toBeVisible();
+  await expect(
+    member.getByRole("button", { name: "Sign out", exact: true }),
+  ).toHaveCount(0);
+  await page.screenshot({
+    path: "test-results/supabase-roster.png",
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await page.screenshot({
+    path: "test-results/supabase-roster-mobile.png",
+    fullPage: true,
+  });
+  await context.close();
+});

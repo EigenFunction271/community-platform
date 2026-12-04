@@ -1,4 +1,12 @@
 import type { CommunityConfig, Preset } from "../../shared/community.ts";
+import type {
+  FeatureQuery,
+  FeatureState,
+  FeatureCommand,
+  FeatureResult,
+  ImportPreview,
+  ImportReceipt,
+} from "../../shared/features.ts";
 
 export type SiteState = {
   config: CommunityConfig;
@@ -9,6 +17,7 @@ export type Access = {
   signedIn: boolean;
   owner: boolean;
   initialized: boolean;
+  authError?: string;
 };
 export type Platform = {
   preset: Preset;
@@ -23,4 +32,18 @@ export type Platform = {
   bootstrap(secret: string): Promise<void>;
   signIn(email?: string): Promise<string | void>;
   signOut(): Promise<void>;
+  onAuthChange?(listener: () => void): () => void;
+  features(query: FeatureQuery): Promise<FeatureState>;
+  command(command: FeatureCommand): Promise<FeatureResult>;
+  previewCsv(
+    eventId: string,
+    sourceEventId: string,
+    csv: string,
+    complete: boolean,
+  ): Promise<ImportPreview>;
+  previewLumaApi(
+    eventId: string | null,
+    sourceEventId: string,
+  ): Promise<ImportPreview>;
+  applyImport(id: string): Promise<ImportReceipt>;
 };

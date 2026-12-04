@@ -5,6 +5,9 @@ import { ConvexReactClient, useConvex } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { validateConfig } from "../../shared/community.ts";
 import type { Platform } from "./contracts.ts";
+import { mergeFeaturePages } from "../../shared/features.ts";
+import type { FunctionArgs } from "convex/server";
+import type { Id } from "../../convex/_generated/dataModel";
 
 export function ConvexRoot({
   url,
@@ -52,6 +55,47 @@ export function useConvexPlatform(): Platform {
         signOut: async () => {
           await clerk.signOut();
         },
+        features: async (query) =>
+          mergeFeaturePages(
+            await Promise.all(
+              (
+                [
+                  "self",
+                  "members",
+                  "profiles",
+                  "events",
+                  "registrations",
+                ] as const
+              ).map((section) =>
+                client.query(api.features.read, {
+                  query: query as FunctionArgs<
+                    typeof api.features.read
+                  >["query"],
+                  section,
+                }),
+              ),
+            ),
+          ),
+        command: (command) =>
+          client.mutation(api.features.command, {
+            command: command as FunctionArgs<
+              typeof api.features.command
+            >["command"],
+          }),
+        previewCsv: (eventId, sourceEventId, csv, complete) =>
+          client.mutation(api.luma.csv, {
+            eventId: eventId as Id<"events">,
+            sourceEventId,
+            csv,
+            complete,
+          }),
+        previewLumaApi: (eventId, sourceEventId) =>
+          client.action(api.lumaApi.previewEvent, {
+            eventId: eventId as Id<"events"> | null,
+            sourceEventId,
+          }),
+        applyImport: (id) =>
+          client.mutation(api.luma.apply, { id: id as Id<"lumaBatches"> }),
       }) satisfies Platform,
     [client, clerk],
   );

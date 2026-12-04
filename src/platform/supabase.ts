@@ -1,9 +1,33 @@
 import { createClient } from "@supabase/supabase-js";
 import { validateConfig } from "../../shared/community.ts";
-import type { Platform, SiteState } from "./contracts.ts";
+import type { Access, Platform, SiteState } from "./contracts.ts";
+import type {
+  FeatureState,
+  ImportPreview,
+  ImportReceipt,
+} from "../../shared/features.ts";
+import { csvSnapshot } from "../../shared/luma.ts";
 
 export function supabasePlatform(url: string, key: string): Platform {
-  const client = createClient(url, key);
+  const client = createClient(url, key, {
+    auth: { flowType: "pkce", detectSessionInUrl: true },
+  });
+  let authError: string | undefined;
+  const callback = new URL(location.href);
+  const hasCallback =
+    callback.searchParams.has("code") || callback.hash.includes("error=");
+  const authReady = client.auth.initialize().then(({ error }) => {
+    if (hasCallback && (error || callback.hash.includes("error=")))
+      authError =
+        "This sign-in link has expired or could not be verified. Request a new link and open it in the same browser.";
+    if (hasCallback) {
+      const clean = new URL(location.href);
+      for (const key of ["code", "error", "error_code", "error_description"])
+        clean.searchParams.delete(key);
+      if (clean.hash.includes("error=")) clean.hash = "";
+      history.replaceState(history.state, "", clean);
+    }
+  });
   async function rpc<T>(name: string, args = {}): Promise<T> {
     const { data, error } = await client.rpc(name, args);
     if (error) throw new Error(error.message);
@@ -12,7 +36,13 @@ export function supabasePlatform(url: string, key: string): Platform {
   return {
     preset: "supabase",
     mode: "connected",
-    access: () => rpc("community_access"),
+    access: async () => {
+      await authReady;
+      return {
+        ...(await rpc<Access>("community_access")),
+        ...(authError ? { authError } : {}),
+      };
+    },
     load: () => rpc<SiteState | null>("community_load"),
     async save(config, revision, publish) {
       return rpc<SiteState>("community_save", {
@@ -31,11 +61,49 @@ export function supabasePlatform(url: string, key: string): Platform {
         options: { emailRedirectTo: `${location.origin}${location.pathname}` },
       });
       if (error) throw new Error(error.message);
-      return "Check your email. Open the sign-in link, then reload this page.";
+      return "Check your email. Open the sign-in link in this browser.";
     },
     async signOut() {
       const { error } = await client.auth.signOut();
       if (error) throw new Error(error.message);
     },
+    onAuthChange(listener) {
+      const { data } = client.auth.onAuthStateChange((event) => {
+        if (event === "SIGNED_IN") authError = undefined;
+        if (event === "SIGNED_IN" || event === "SIGNED_OUT")
+          queueMicrotask(listener);
+      });
+      return () => data.subscription.unsubscribe();
+    },
+    features: (query) =>
+      rpc<FeatureState>("community_features", { p_query: query }),
+    command: (command) => rpc("community_command", { p_command: command }),
+    async previewCsv(eventId, sourceId, csv, complete) {
+      const snapshot = csvSnapshot(csv, sourceId, complete);
+      return rpc<ImportPreview>("community_luma_csv", {
+        p_event_id: eventId,
+        p_source_event_id: snapshot.sourceEventId,
+        p_guests: snapshot.guests,
+        p_complete: complete,
+      });
+    },
+    async previewLumaApi(eventId, sourceEventId) {
+      const { data, error } = await client.functions.invoke("luma", {
+        body: { eventId, sourceEventId },
+      });
+      if (error) {
+        const detail =
+          error.context instanceof Response
+            ? await error.context.json().catch(() => null)
+            : null;
+        throw new Error(
+          detail?.error ??
+            "Luma preview failed. Check the server connection and event ownership.",
+        );
+      }
+      return data as ImportPreview;
+    },
+    applyImport: (id) =>
+      rpc<ImportReceipt>("community_luma_apply", { p_batch_id: id }),
   };
 }

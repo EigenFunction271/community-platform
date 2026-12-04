@@ -1,6 +1,6 @@
 # Agent quickstart
 
-The goal is a working local wizard, followed by an explicitly selected backend connection. The default preset is Supabase. The default mode is local preview.
+The goal is a working local community site, followed by an explicitly selected backend connection. The default preset is Supabase. The default mode is local preview.
 
 ## Local preview
 
@@ -46,3 +46,18 @@ When login or access is missing, report `needs_user_action`, the target, the exa
 A completion report must distinguish local checks from live checks. Include the app URL, preset, mode, template, enabled modules, and remaining steps. Never include tokens, key values, or the bootstrap secret.
 
 Provider MCP tools are optional. Scope them to the selected development project. The app's member profile connectors are separate from developer MCP access.
+
+## Member and event verification
+
+1. Publish settings with Profiles and Events enabled.
+2. Sign in from a separate browser as a synthetic member.
+3. Join under the configured admission rule.
+4. Save a private profile. Confirm that anonymous reads exclude it.
+5. Publish selected fields. Confirm that private answers remain absent.
+6. Create a published event as owner. Register and check in as the member.
+7. Confirm attendance as owner. A check-in alone must not confirm it.
+8. Preview a synthetic Luma CSV. Confirm that the roster is unchanged.
+9. Apply the preview twice. Confirm that no duplicate records appear.
+10. Follow [local verification](../testing.md) for automated Supabase sign-in checks.
+
+The Luma API needs separate server configuration. AISEA and Malaysian.AI profile exchange remain planned. Do not report those as connected.

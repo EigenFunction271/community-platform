@@ -4,6 +4,7 @@ import { defaultConfig, presets, type Preset } from "../shared/community.ts";
 import { previewPlatform } from "./platform/preview.ts";
 import { App } from "./App.tsx";
 import "./style.css";
+import "./tools.css";
 
 const ConvexApp = lazy(() => import("./connected-convex.tsx"));
 const SupabaseApp = lazy(() => import("./connected-supabase.tsx"));

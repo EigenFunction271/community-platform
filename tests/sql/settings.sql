@@ -1,4 +1,4 @@
-insert into auth.users values
+insert into auth.users(id,email_confirmed_at) values
  ('00000000-0000-4000-8000-000000000001',now()),
  ('00000000-0000-4000-8000-000000000002',now()),
  ('00000000-0000-4000-8000-000000000003',null);

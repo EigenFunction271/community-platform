@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -23,13 +23,12 @@ try {
     "-w",
     "start",
   ]);
-  const migration = readFileSync(
-    new URL(
-      "../supabase/migrations/20261204112734_community_foundation.sql",
-      import.meta.url,
-    ),
-    "utf8",
-  );
+  const folder = new URL("../supabase/migrations/", import.meta.url);
+  const migration = readdirSync(folder)
+    .filter((f) => f.endsWith(".sql"))
+    .sort()
+    .map((f) => readFileSync(new URL(f, folder), "utf8"))
+    .join("\n");
   const assertions = readFileSync(
     new URL("../tests/sql/settings.sql", import.meta.url),
     "utf8",
@@ -40,16 +39,19 @@ try {
     `
     create role anon;
     create role authenticated;
+    create role service_role;
     create schema auth;
-    create table auth.users (id uuid primary key, email_confirmed_at timestamptz);
+    create table auth.users (id uuid primary key, email_confirmed_at timestamptz, email text);
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+    create function auth.role() returns text language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claim.role',true),''),'authenticated') $$;
     grant usage on schema auth to anon, authenticated;
     ${migration}
     ${assertions}
+    ${readFileSync(new URL("../tests/sql/features.sql", import.meta.url), "utf8")}
   `,
   );
   console.log(
-    "PASS: real Postgres owner, privileges, validation, draft isolation, and stale-write checks.",
+    "PASS: Postgres settings, membership, privacy, events, attendance, reviewed imports, and permissions.",
   );
   console.log(
     "Supabase Auth and PostgREST were simulated at the database boundary, not exercised as live services.",

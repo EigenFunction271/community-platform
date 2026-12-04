@@ -29,13 +29,13 @@ export const modules: Record<
     title: "Member profiles",
     description: "Community questions and member-controlled public pages.",
     dependsOn: [],
-    stage: "Profile editing is next",
+    stage: "Private drafts and selected public fields",
   },
   events: {
     title: "Events and participation",
     description: "Sessions, check-in, and confirmed contributions.",
     dependsOn: [],
-    stage: "Event tools are next",
+    stage: "Event publishing, attendance, and Luma imports",
   },
   projects: {
     title: "Projects",

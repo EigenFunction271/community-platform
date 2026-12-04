@@ -1,6 +1,6 @@
 # Implementation status
 
-## Built in this foundation
+## Built
 
 - Supabase default and Convex/Clerk alternative.
 - Shared wizard, template previews, module selection, and settings validation.
@@ -8,18 +8,22 @@
 - Real settings persistence, draft isolation, and owner claiming for both backends.
 - Development setup helpers and agent-readable diagnostics.
 
+- Member records with open, approval, and invitation-only admission.
+- Member-controlled profile editing and selected public fields.
+- Event publishing, native registration, check-in, and organizer confirmation.
+- Private Luma CSV staging and repeat-safe apply.
+- Server Luma API reads with calendar ownership and pagination checks.
+- Actual local Supabase email sign-in and browser feature verification.
+
 ## Next build steps
 
-1. Add member records, role grants, and the configured admission workflow.
-2. Add member-controlled profile editing and public field projections.
-3. Add event and project administration with module checks on every backend command.
-4. Add shared import staging and Luma CSV import.
-5. Add documented Luma API reads with source ownership and repeat-import checks.
-6. Add the versioned member snapshot format and selected-field exchange.
-7. Add AISEA one-time profile fetch and source-side export.
-8. Add Malaysian.AI member export and compatible snapshot import.
-9. Add optional email with subscription, suppression, and delivery recovery.
-10. Test full provider deployment, packaged installation, backup, restore, and owner handover.
+1. Add a versioned member snapshot format and selected-field exchange.
+2. Add AISEA one-time profile fetch and source-side export.
+3. Add Malaysian.AI member export and compatible snapshot import.
+4. Add project administration and contribution evidence.
+5. Add optional email with subscription, suppression, and delivery recovery.
+6. Add preview retention, member deletion, and owner handover.
+7. Test hosted provider deployment, packaged installation, backup, and restore.
 
 Preserve source IDs and distinguish registration, check-in, and confirmed contributions. No import can automatically publish a member profile, subscribe a guest, or grant a local role.
 
