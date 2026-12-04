@@ -1,0 +1,50 @@
+import { test, expect } from "@playwright/test";
+test("configures a community, preserves the draft, and saves a local preview", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(
+    page.getByRole("button", { name: /Meetup and Show & Tell/ }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.screenshot({
+    path: "test-results/wizard-desktop.png",
+    fullPage: true,
+  });
+  await page
+    .getByRole("button", { name: /Build group Work on projects/ })
+    .click();
+  await page.getByRole("button", { name: /Continue/ }).click();
+  await page.getByLabel("Community name").fill("Penang Builders");
+  await page
+    .getByLabel("What brings your members together?")
+    .fill("We build useful tools and help each other.");
+  await page.getByRole("button", { name: /Continue/ }).click();
+  await page.getByRole("switch", { name: "Events and participation" }).check();
+  await page.getByRole("button", { name: "Save draft", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Draft saved");
+  await page.reload();
+  await page.getByRole("button", { name: /Review and launch/ }).click();
+  await expect(
+    page.getByRole("definition").filter({ hasText: "Penang Builders" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Save local preview" }).click();
+  await expect(page.getByRole("status")).toContainText("No site was deployed");
+  await page.getByRole("button", { name: /Preview site/ }).click();
+  await expect(
+    page.getByRole("heading", { name: "Penang Builders" }),
+  ).toBeVisible();
+});
+test("mobile wizard has no horizontal overflow", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: /Continue/ })).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await page.screenshot({
+    path: "test-results/wizard-mobile.png",
+    fullPage: true,
+  });
+});

@@ -1,0 +1,22 @@
+# Agent working guide
+
+Start with `README.md` and `docs/quickstart/agent.md`.
+
+- Supabase is the default. Convex with Clerk is an optional installation preset.
+- Preserve user changes. Inspect Git status before editing.
+- Keep provider SDK imports inside the platform clients or backend folders.
+- Keep shared validation free of provider imports.
+- Ask before adding a new production dependency beyond the approved stack.
+- Pin package versions and keep `package-lock.json` current.
+- Never put server secrets in a `VITE_` variable.
+- Keep migrations additive. Never reset an existing database to finish setup.
+- Inspect actual CLI help. The installed Supabase CLI can differ from current docs.
+- Review Supabase grants, row access, and privileged functions together.
+- Convex functions need argument and return validators and indexed reads.
+- Use synthetic data for tests. Do not read live member rosters to test the wizard.
+- Do not turn Planned connectors into misleading enabled controls.
+- `npm run setup` configures development files only. It does not deploy.
+
+Run `npm run check`, `npm test`, and `npm run build` after meaningful changes. Run `npm run test:sql` for SQL changes. Run the relevant browser test for wizard changes.
+
+Report the preset, target, commands run, results, and unverified live steps. Do not claim that configuration diagnostics prove a deployed connection.

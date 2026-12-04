@@ -1,0 +1,7 @@
+{
+  "preset": "supabase",
+  "environment": "development",
+  "mode": "preview",
+  "template": "meetup-show-and-tell",
+  "target": null
+}

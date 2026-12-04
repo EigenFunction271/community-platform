@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env*
+!.env.example
+.bootstrap-secret
+.setup/
+.convex/
+test-results/
+playwright-report/
+.DS_Store

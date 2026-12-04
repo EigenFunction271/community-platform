@@ -1,0 +1,8 @@
+{
+  "id": "supabase",
+  "default": true,
+  "database": "supabase",
+  "auth": "supabase-auth",
+  "browserEnvironment": ["VITE_SUPABASE_URL", "VITE_SUPABASE_PUBLISHABLE_KEY"],
+  "guide": "docs/quickstart/supabase.md"
+}

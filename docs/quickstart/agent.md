@@ -1,0 +1,48 @@
+# Agent quickstart
+
+The goal is a working local wizard, followed by an explicitly selected backend connection. The default preset is Supabase. The default mode is local preview.
+
+## Local preview
+
+1. Read `AGENTS.md` and inspect `git status --short`.
+2. Verify Node 24 or later.
+3. Run `npm ci`.
+4. Run `npm run setup -- --preset=supabase --environment=development --plan`.
+5. Run `npm run setup -- --preset=supabase --environment=development --apply`.
+6. Run `npm run doctor -- --json`.
+7. Run `npm run check` and `npm test`.
+8. Run `npm run dev` and open its local address.
+9. Choose a template, edit the name, save a draft, and reload.
+10. Save a local preview. Confirm that the interface says no site was deployed.
+
+Expected diagnostics include `state: "preview_ready"`, `preset: "supabase"`, and `liveConnectionVerified: false`.
+
+## Connected backend
+
+1. Choose an empty development project. Record its exact identifier.
+2. Follow `supabase.md` or `convex-clerk.md` in this directory.
+3. Put only the selected provider's browser-safe values in `.env.local`.
+4. Run `npm run setup -- --mode=connected --apply`.
+5. Run `npm run doctor -- --json`.
+6. Deploy the backend schema and functions through the provider's supported tools.
+7. Configure verified sign-in and allowed frontend URLs.
+8. Run `npm run bootstrap:secret`.
+9. Apply the backend hash on the exact selected target.
+10. Sign in, enter the secret from `.bootstrap-secret`, and claim owner access.
+11. Save a draft. Verify that an anonymous browser cannot read it.
+12. Publish settings. Verify that a separate anonymous browser can see the published version.
+13. Edit and save a new draft. Verify that the anonymous browser still sees the published copy.
+
+`configuration_ready` means the required frontend variables pass local checks. It does not mean a schema was deployed or sign-in was tested.
+
+## Resuming and reporting
+
+The helper preserves existing environment lines and reuses a matching preset. A repeated run does not create external resources. `.setup/state.json` records local steps and pending provider steps. It does not claim those provider steps completed automatically.
+
+Do not switch a configured checkout to another preset. Use a new checkout for comparison. Live switching needs a migration procedure.
+
+When login or access is missing, report `needs_user_action`, the target, the exact missing step, and the work already done. Do not guess credentials or create a second project to bypass a failed login.
+
+A completion report must distinguish local checks from live checks. Include the app URL, preset, mode, template, enabled modules, and remaining steps. Never include tokens, key values, or the bootstrap secret.
+
+Provider MCP tools are optional. Scope them to the selected development project. The app's member profile connectors are separate from developer MCP access.

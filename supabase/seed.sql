@@ -1,0 +1,1 @@
+-- Real installations start empty. Tests use separate synthetic fixtures.
