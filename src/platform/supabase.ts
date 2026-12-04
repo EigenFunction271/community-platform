@@ -1,3 +1,7 @@
+import {
+  validateSnapshot,
+  type ProfileImportReceipt,
+} from "../../shared/portable.ts";
 import { createClient } from "@supabase/supabase-js";
 import { validateConfig } from "../../shared/community.ts";
 import type { Access, Platform, SiteState } from "./contracts.ts";
@@ -103,6 +107,12 @@ export function supabasePlatform(url: string, key: string): Platform {
       }
       return data as ImportPreview;
     },
+    importProfile: (request) =>
+      rpc<ProfileImportReceipt>("community_profile_import", {
+        p_request: { ...request, snapshot: validateSnapshot(request.snapshot) },
+      }),
+    profileImports: () =>
+      rpc<ProfileImportReceipt[]>("community_profile_imports"),
     applyImport: (id) =>
       rpc<ImportReceipt>("community_luma_apply", { p_batch_id: id }),
   };

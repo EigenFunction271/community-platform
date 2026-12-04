@@ -17,3 +17,5 @@ The preview implementation uses separate browser storage for each preset. It has
 The current owner model has one owner. Additional roles and provider-account handover are later work. Backend identity IDs do not belong in future portable profiles.
 
 Private profile answers keep their original question text. Reordering or replacing community questions does not attach an old answer to a new question. Earlier answers stay visible to the member until they clear them.
+
+Each fork is one independent community installation. Backends do not contain a central tenant registry. `shared/portable.ts` defines the optional version 1 file contract and merge rules. The browser removes unselected fields before an import request. Both backends repeat validation, check current published modules and the current member, then save a private draft and a receipt atomically. The receipt stores provenance labels and chosen field names, not a second copy of profile values. Source labels are unverified.

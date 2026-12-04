@@ -48,3 +48,7 @@ See the [official React quickstart](https://supabase.com/docs/guides/getting-sta
 Publish settings before accepting members. The saved membership rule controls open, approval, or invitation-only admission. Members keep private drafts and choose their public fields. Owners manage events and confirm attendance.
 
 Follow the [Luma guide](../luma.md) for CSV import and server API configuration. Follow [local verification](../testing.md) to test actual Supabase email sign-in. The isolated local stack uses ports `55321` onward. Hosted SMTP and a live Luma key remain separate checks.
+
+## Portable profiles
+
+Apply the portable member profiles migration with the other migrations. Enable Profiles and Profile exchange, then publish settings. The two authenticated RPCs import only into the current member and return only that member's receipt history. No central connector key or additional Edge Function is needed. Follow [portable profiles](../portable-profiles.md).

@@ -149,6 +149,10 @@ test("Supabase email sign-in, owner setup, profiles, events, and reviewed Luma C
       .click();
   }
   await page.getByRole("button", { name: "Site setup", exact: true }).click();
+  await page.getByRole("button", { name: /Choose modules/ }).click();
+  await page
+    .getByRole("switch", { name: "Profile exchange", exact: true })
+    .check();
   await page.getByRole("button", { name: /Review and launch/ }).click();
   await page
     .getByRole("button", { name: "Publish community settings", exact: true })
@@ -282,6 +286,58 @@ test("Supabase email sign-in, owner setup, profiles, events, and reviewed Luma C
   await expect(member.getByRole("status")).toContainText(
     "No attendance was added or confirmed",
   );
+  await member
+    .getByText("Import a community, AISEA, or Malaysian.AI snapshot", {
+      exact: true,
+    })
+    .click();
+  const portableJson = readFileSync(
+    "tests/fixtures/malaysian-ai-profile-v1.json",
+    "utf8",
+  );
+  const incoming = JSON.parse(portableJson);
+  await member.getByLabel("Snapshot JSON", { exact: true }).fill(portableJson);
+  await member
+    .getByRole("button", { name: "Read snapshot", exact: true })
+    .click();
+  await expect(
+    member.getByRole("checkbox", { name: /^Import Biography/ }),
+  ).not.toBeChecked();
+  await member.getByRole("checkbox", { name: /^Import Biography/ }).check();
+  await member
+    .getByRole("button", { name: "Review selected import", exact: true })
+    .click();
+  await member
+    .getByRole("checkbox", {
+      name: "I have reviewed these fields and want to save a private copy.",
+    })
+    .check();
+  const sent = member.waitForRequest((r) =>
+    r.url().endsWith("/rpc/community_profile_import"),
+  );
+  await member
+    .getByRole("button", { name: "Import selected fields", exact: true })
+    .click();
+  expect((await sent).postDataJSON().p_request.snapshot.profile).toEqual({
+    bio: incoming.profile.bio,
+  });
+  await expect(member.getByRole("status")).toContainText("private draft");
+  await expect(member.getByLabel("Display name", { exact: true })).toHaveValue(
+    memberName,
+  );
+  await expect(member.getByLabel("About you", { exact: true })).toHaveValue(
+    incoming.profile.bio,
+  );
+  await expect(
+    member.getByRole("checkbox", {
+      name: "Publish my selected profile fields and display name",
+    }),
+  ).not.toBeChecked();
+  await member.reload();
+  await member.getByRole("button", { name: "My profile", exact: true }).click();
+  await expect(member.getByLabel("About you", { exact: true })).toHaveValue(
+    incoming.profile.bio,
+  );
   const anon = createClient(s.API_URL, s.PUBLISHABLE_KEY ?? s.ANON_KEY, {
     auth: { persistSession: false },
   });
@@ -289,6 +345,7 @@ test("Supabase email sign-in, owner setup, profiles, events, and reviewed Luma C
   expect(result.error).toBeNull();
   expect(JSON.stringify(result.data)).not.toContain(memberEmail);
   expect(JSON.stringify(result.data)).not.toContain("Private biography");
+  expect(JSON.stringify(result.data)).not.toContain(incoming.profile.bio);
   const forbidden = await anon.rpc("community_luma_api_stage", {
     p_actor: existing || null,
     p_event_id: null,

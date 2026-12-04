@@ -48,6 +48,7 @@ try {
     ${migration}
     ${assertions}
     ${readFileSync(new URL("../tests/sql/features.sql", import.meta.url), "utf8")}
+    ${readFileSync(new URL("../tests/sql/portable.sql", import.meta.url), "utf8")}
   `,
   );
   console.log(

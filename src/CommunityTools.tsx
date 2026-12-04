@@ -1,3 +1,4 @@
+import { PortableProfiles } from "./PortableProfiles.tsx";
 import { useEffect, useState } from "react";
 import {
   emptyEvent,
@@ -118,6 +119,11 @@ export function CommunityTools({
         <p role="status">Loading community records…</p>
       </main>
     );
+  const savedProfile = data.profile
+    ? (({ id: _, ...p }) => p)(data.profile)
+    : null;
+  const profileDirty =
+    JSON.stringify(profile) !== JSON.stringify(savedProfile ?? emptyProfile());
   const selected = data.events.find((e) => e.id === query.eventId);
   return (
     <main className="community-tools">
@@ -178,6 +184,7 @@ export function CommunityTools({
             <p>This community has disabled member profiles.</p>
           ) : data.me ? (
             <form
+              inert={busy ? true : undefined}
               className="tool-panel fields"
               onSubmit={(e) => {
                 e.preventDefault();
@@ -201,6 +208,7 @@ export function CommunityTools({
               <label>
                 About you
                 <textarea
+                  aria-label="About you"
                   maxLength={2000}
                   value={profile.bio}
                   onChange={(e) =>
@@ -321,6 +329,24 @@ export function CommunityTools({
           >
             Claim imported history for my verified email
           </button>
+          {config.modules.includes("profiles") &&
+            config.modules.includes("profile-exchange") &&
+            data.me &&
+            data.me.status !== "declined" && (
+              <PortableProfiles
+                platform={platform}
+                config={config}
+                profile={savedProfile}
+                disabled={busy || profileDirty}
+                unsavedChanges={profileDirty}
+                onBusyChange={setBusy}
+                onImported={async () => {
+                  setNotice("");
+                  setError("");
+                  await load();
+                }}
+              />
+            )}
         </>
       )}
       {view === "directory" && (

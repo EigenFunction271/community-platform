@@ -1,0 +1,17 @@
+{
+  "format": "community-member-profile",
+  "version": 1,
+  "snapshotId": "00000000-0000-4000-8000-000000000001",
+  "exportedAt": "2026-12-05T00:00:00.000Z",
+  "source": {
+    "type": "aisea",
+    "name": "AISEA",
+    "url": "https://www.aisea.builders/"
+  },
+  "profile": {
+    "displayName": "Synthetic member",
+    "bio": "I build small tools with my local community.",
+    "website": "https://synthetic.example/",
+    "github": "https://github.com/synthetic-member"
+  }
+}

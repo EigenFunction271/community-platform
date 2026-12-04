@@ -14,12 +14,14 @@
 - Private Luma CSV staging and repeat-safe apply.
 - Server Luma API reads with calendar ownership and pagination checks.
 - Actual local Supabase email sign-in and browser feature verification.
+- Version 1 selected-field member exports and private snapshot imports.
+- Source-side AISEA and Malaysian.AI export updates on separate branches, with generated compatibility fixtures.
 
 ## Next build steps
 
-1. Add a versioned member snapshot format and selected-field exchange.
-2. Add AISEA one-time profile fetch and source-side export.
-3. Add Malaysian.AI member export and compatible snapshot import.
+1. Merge and deploy the source export updates after review.
+2. Verify hosted member export from both source installations.
+3. Consider optional direct fetch or share links after file exchange is proven.
 4. Add project administration and contribution evidence.
 5. Add optional email with subscription, suppression, and delivery recovery.
 6. Add preview retention, member deletion, and owner handover.

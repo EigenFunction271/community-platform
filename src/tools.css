@@ -178,3 +178,47 @@
     padding: 12px;
   }
 }
+.portable-panel details {
+  margin: 20px 0;
+  border-top: 1px solid #c4d0b8;
+  padding-top: 18px;
+}
+.portable-panel summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 15px;
+}
+.portable-panel fieldset {
+  margin: 16px 0;
+}
+.portable-panel .check-label {
+  flex-wrap: wrap;
+}
+.snapshot-value {
+  display: block;
+  flex-basis: 100%;
+  padding-left: 25px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #50644c;
+}
+.snapshot-json {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 1.6;
+  max-height: 360px;
+  overflow: auto;
+  border: 1px solid #c4d0b8;
+  background: #fffef9;
+  padding: 14px;
+  margin: 16px 0;
+}
+.portable-panel .fields {
+  margin: 16px 0;
+}
+.portable-panel ul {
+  font-size: 12px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}

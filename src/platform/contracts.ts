@@ -1,3 +1,7 @@
+import type {
+  ProfileImportRequest,
+  ProfileImportReceipt,
+} from "../../shared/portable.ts";
 import type { CommunityConfig, Preset } from "../../shared/community.ts";
 import type {
   FeatureQuery,
@@ -46,4 +50,6 @@ export type Platform = {
     sourceEventId: string,
   ): Promise<ImportPreview>;
   applyImport(id: string): Promise<ImportReceipt>;
+  importProfile(request: ProfileImportRequest): Promise<ProfileImportReceipt>;
+  profileImports(): Promise<ProfileImportReceipt[]>;
 };

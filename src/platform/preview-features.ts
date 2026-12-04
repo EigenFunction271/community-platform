@@ -1,4 +1,10 @@
 import {
+  mergeSnapshot,
+  validateSnapshot,
+  portableUuid,
+  type ProfileImportReceipt,
+} from "../../shared/portable.ts";
+import {
   defaultConfig,
   requireModule,
   type CommunityConfig,
@@ -16,6 +22,7 @@ import { csvSnapshot } from "../../shared/luma.ts";
 import type { Platform } from "./contracts.ts";
 type Stored = Omit<FeatureState, "registrations"> & {
   registrations: (Registration & { sourceGuestId?: string })[];
+  imports?: ProfileImportReceipt[];
   batches: Record<
     string,
     { preview: ImportPreview; eventId: string; revision: number }
@@ -26,7 +33,13 @@ export function previewFeatures(
   config: () => { config: CommunityConfig; revision: number } | null,
 ): Pick<
   Platform,
-  "features" | "command" | "previewCsv" | "previewLumaApi" | "applyImport"
+  | "features"
+  | "command"
+  | "previewCsv"
+  | "previewLumaApi"
+  | "applyImport"
+  | "importProfile"
+  | "profileImports"
 > {
   const key = `community-platform.features.v1.${preset}`;
   const read = (): Stored =>
@@ -37,7 +50,45 @@ export function previewFeatures(
   const write = (data: Stored) =>
     localStorage.setItem(key, JSON.stringify(data));
   const current = () => config()?.config ?? defaultConfig(preset);
+  function requireExchange() {
+    requireModule(current(), "profiles");
+    requireModule(current(), "profile-exchange");
+    const d = read();
+    if (!d.me || d.me.status === "declined")
+      throw new Error("Join the community first.");
+    return d;
+  }
   return {
+    async profileImports() {
+      return (requireExchange().imports ?? []).slice(-20).reverse();
+    },
+    async importProfile(request) {
+      const d = requireExchange();
+      portableUuid(request.requestId);
+      const snapshot = validateSnapshot(request.snapshot);
+      const previous = d.imports?.find(
+        (r) => r.requestId === request.requestId,
+      );
+      if (previous) return previous;
+      const old = d.profile ? (({ id: _, ...p }) => p)(d.profile) : null;
+      const profile = mergeSnapshot(old, snapshot, request.revision);
+      const profileRevision = profile.revision + 1;
+      d.profile = { ...profile, revision: profileRevision, id: d.me!.id };
+      d.me!.displayName = profile.displayName;
+      const receipt: ProfileImportReceipt = {
+        requestId: request.requestId,
+        snapshotId: snapshot.snapshotId,
+        profileRevision,
+        source: snapshot.source,
+        exportedAt: snapshot.exportedAt,
+        fields: Object.keys(snapshot.profile),
+        answerQuestions: snapshot.profile.answers?.map((a) => a.question) ?? [],
+        importedAt: new Date().toISOString(),
+      };
+      d.imports = [...(d.imports ?? []), receipt];
+      write(d);
+      return receipt;
+    },
     async features(query) {
       const data = read(),
         c = current();

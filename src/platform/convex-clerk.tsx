@@ -94,6 +94,9 @@ export function useConvexPlatform(): Platform {
             eventId: eventId as Id<"events"> | null,
             sourceEventId,
           }),
+        importProfile: (request) =>
+          client.mutation(api.portable.importProfile, { request }),
+        profileImports: () => client.query(api.portable.ownImports, {}),
         applyImport: (id) =>
           client.mutation(api.luma.apply, { id: id as Id<"lumaBatches"> }),
       }) satisfies Platform,

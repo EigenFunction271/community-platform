@@ -1,5 +1,7 @@
 # Agent quickstart
 
+Each community lead forks this repo and operates a separate site, backend, and sign-in setup. Do not add a shared tenant service or require registration with the repo owner.
+
 The goal is a working local community site, followed by an explicitly selected backend connection. The default preset is Supabase. The default mode is local preview.
 
 ## Local preview
@@ -60,4 +62,17 @@ Provider MCP tools are optional. Scope them to the selected development project.
 9. Apply the preview twice. Confirm that no duplicate records appear.
 10. Follow [local verification](../testing.md) for automated Supabase sign-in checks.
 
-The Luma API needs separate server configuration. AISEA and Malaysian.AI profile exchange remain planned. Do not report those as connected.
+The Luma API needs separate server configuration. AISEA and Malaysian.AI file exchange requires the export update on each source installation. See [portable profiles](../portable-profiles.md). Do not report a source update as deployed because its code exists.
+
+## Verify an independent profile exchange
+
+1. Enable Profiles and Profile exchange, then publish settings on two test installations.
+2. Export selected fields from one synthetic member.
+3. Join the other community with its own account and admission rules.
+4. Read the snapshot locally and choose a subset of its fields.
+5. Review the selected payload and apply it to a private draft.
+6. Verify that unselected fields never enter the import request.
+7. Verify that the source profile and target membership stay unchanged.
+8. Verify that an anonymous session cannot read the imported draft or receipt.
+
+There is no shared account identifier, required central endpoint, or cross-community service key in this flow.

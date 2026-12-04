@@ -1,0 +1,17 @@
+{
+  "format": "community-member-profile",
+  "version": 1,
+  "snapshotId": "8498f445-2ea8-4b64-9403-c5b77e18da84",
+  "exportedAt": "2026-12-05T02:00:00.000Z",
+  "source": {
+    "type": "malaysian-ai",
+    "name": "Malaysian.AI",
+    "url": "https://platform.malaysian.ai"
+  },
+  "profile": {
+    "displayName": "Synthetic Malaysian.AI member",
+    "bio": "I build small community tools. This is synthetic test data.",
+    "website": "https://example.test/member",
+    "github": "https://github.com/example"
+  }
+}

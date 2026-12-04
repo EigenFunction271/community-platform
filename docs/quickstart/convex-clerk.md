@@ -22,3 +22,5 @@ Inspect `npx convex dev --help` and `npx convex env set --help` before using fla
 Follow the [Convex and Clerk guide](https://docs.convex.dev/auth/clerk). For production, Clerk requires a domain you control. Use production keys, the production issuer, and a separate deployment. Do not publish a production site using development authentication.
 
 Member profiles, admission, events, and reviewed Luma imports use the same interface as Supabase. Follow the [Luma guide](../luma.md) to set server credentials. Local Convex compilation and synthetic identity tests do not verify a real Clerk session.
+
+Portable profile exchange uses the `portable` functions and `profileImports` receipt table. Deploy the schema, enable Profiles and Profile exchange, and publish settings. Each fork uses its own Convex deployment and Clerk application. No cross-community key is needed for file import. See [portable profiles](../portable-profiles.md).

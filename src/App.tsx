@@ -30,13 +30,13 @@ const connectorInfo = [
     name: "AISEA",
     kind: "Member-selected profiles",
     detail:
-      "A one-time profile import will ask each member to choose what to copy.",
+      "Members can export a version 1 snapshot from an updated AISEA installation, then choose fields to import into their private profile.",
   },
   {
     name: "Malaysian.AI",
     kind: "Projects and contributions",
     detail:
-      "Snapshot exchange needs a member export path in Malaysian.AI. No connection is active.",
+      "Members can export a version 1 snapshot from an updated Malaysian.AI installation, then choose fields to import into their private profile.",
   },
 ];
 export function App({
@@ -643,8 +643,8 @@ export function App({
                     </label>
                   ))}
                   <p className="fine-print">
-                    Profiles and events now have member tools. Project tools,
-                    email delivery, and profile exchange are still planned.
+                    Profiles, events, and profile exchange now have member
+                    tools. Project tools and email delivery are still planned.
                   </p>
                 </div>
               )}
@@ -661,7 +661,9 @@ export function App({
                         <p>{c.detail}</p>
                       </div>
                       <span className="planned-badge">
-                        {c.name === "Luma" ? "Available in Events" : "Planned"}
+                        {c.name === "Luma"
+                          ? "Available in Events"
+                          : "Snapshot files"}
                       </span>
                     </article>
                   ))}

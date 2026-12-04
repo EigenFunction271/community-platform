@@ -1,6 +1,7 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { configValidator } from "./validators.ts";
+import { profileImportReceipt } from "./portableValidators.ts";
 import {
   eventInput,
   profileInput,
@@ -9,6 +10,13 @@ import {
 } from "./featureValidators.ts";
 
 export default defineSchema({
+  profileImports: defineTable({
+    memberId: v.id("members"),
+    requestId: v.string(),
+    receipt: profileImportReceipt,
+  })
+    .index("by_memberId_and_requestId", ["memberId", "requestId"])
+    .index("by_memberId", ["memberId"]),
   members: defineTable({
     account: v.string(),
     email: v.string(),

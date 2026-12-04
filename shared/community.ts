@@ -53,7 +53,7 @@ export const modules: Record<
     title: "Profile exchange",
     description: "Member-selected profile snapshots between communities.",
     dependsOn: ["profiles"],
-    stage: "Profile transport is next",
+    stage: "Selected-field JSON export and private snapshot import",
   },
 };
 export const templates: Record<
