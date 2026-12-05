@@ -2,7 +2,7 @@
 
 A starter that each community lead can fork and run as an independent site. Each fork owns its hosting, accounts, database, and module choices. There is no central service to join. Supabase is the default. Convex with Clerk is the second preset.
 
-The current build includes owner settings, member profiles, admission, events, selected-field profile snapshots, and reviewed Luma imports for both backends. It is an early development release.
+The current build includes owner settings, member profiles, admission, event templates, saved event spaces, selected-field profile snapshots, and reviewed Luma imports for both backends. It is an early development release.
 
 ## Try the wizard
 
@@ -28,7 +28,7 @@ Both presets use the same wizard, validation, templates, and UI. Only the select
 
 ## Included
 
-- Two templates: Meetup and Show & Tell, and Build group.
+- Two community setup templates: Meetup and Show & Tell, and Build group.
 - Five wizard steps with a live site preview.
 - Community name, description, date language, time zone, colour, membership preference, and editable profile questions.
 - Module choices with dependency checks.
@@ -39,6 +39,11 @@ Both presets use the same wizard, validation, templates, and UI. Only the select
 - Open, approval, and invitation-only membership.
 - Private profile drafts and member-selected public fields.
 - Published events, registration, check-in, and organizer confirmation.
+- Six editable event templates: Build and demo, Discussion and paper club, Creative jam, Hands-on workshop, Hackathon and build programme, and Social gathering and roundtable.
+- Community module switches and separate tool choices for each event.
+- Directional links to at most 12 related sessions, with separate access and registration rules.
+- Saved event project entries, owner-curated readings, and feedback that remain after the event ends.
+- Author-selected entry audiences, author editing and removal, and owner moderation of shared entries.
 - Reviewed Luma CSV and calendar API imports with repeat-safe apply.
 - Optional selected-field JSON export and private snapshot import.
 - File connectors for updated AISEA and Malaysian.AI source installations.
@@ -49,7 +54,11 @@ Both presets use the same wizard, validation, templates, and UI. Only the select
 
 Members can save private profiles and publish selected fields. Owners can approve membership, publish events, and confirm attendance. Luma CSV imports and server API reads use a preview and apply workflow. See the [Luma guide](docs/luma.md).
 
-Project administration and email delivery remain planned. Profile exchange uses member-selected files, with no central broker or automatic sync. AISEA and Malaysian.AI source installations need their export updates before members can download a compatible snapshot. See [portable profiles](docs/portable-profiles.md). Settings download is separate from member profile export. Interface text is English. Locale and time zone control date formatting.
+Project entries currently belong to event spaces. A standalone project directory and project administration remain planned. Email delivery also remains planned. See [event spaces](docs/event-spaces.md) for template choices, module dependencies, and entry access rules. Adding an entry never confirms attendance or grants contribution credit.
+
+Private event entries remain author-only, including against owner access. Shared entries from inactive or removed members stay out of regular reader views. The owner can still review and moderate shared content. A verified author can delete their own entry with its ID and current revision after event access, membership, or modules are withdrawn. This cleanup permission does not restore read or edit access.
+
+Profile exchange uses member-selected files, with no central broker or automatic sync. AISEA and Malaysian.AI source installations need their export updates before members can download a compatible snapshot. See [portable profiles](docs/portable-profiles.md). Settings download is separate from member profile export. Interface text is English. Locale and time zone control date formatting.
 
 The current role model has one owner. Luma imports support up to 200 guests per batch. API reads are manual. Production use still needs deployment checks, a retention process for expired previews, and backup and restore procedures.
 
@@ -68,7 +77,7 @@ Browser checks use Playwright. Install its Chromium browser with `npx playwright
 
 `npm run test:sql` creates a temporary Postgres instance. It needs `initdb`, `pg_ctl`, and `psql`. It never connects to a configured community database. The fixture simulates Supabase Auth at the database boundary. It does not test a hosted sign-in flow.
 
-`npm run test:supabase` tests actual local Supabase email sign-in and the member, event, CSV, and selected-field profile import paths. See [local verification](docs/testing.md) for the isolated stack setup.
+`npm run test:supabase` tests actual local Supabase email sign-in and the member, event, event-space, CSV, and selected-field profile import paths. See [local verification](docs/testing.md) for the isolated stack setup. Local checks do not establish a hosted deployment.
 
 ## Project status
 

@@ -222,3 +222,125 @@
   line-height: 1.8;
   overflow-wrap: anywhere;
 }
+.event-plan {
+  display: grid;
+  gap: 16px;
+  border: 1px solid #b1c0a4;
+  padding: 18px;
+  border-radius: 5px;
+  min-width: 0;
+}
+.event-plan legend {
+  font-size: 13px;
+  padding: 0 8px;
+}
+.event-plan p.field-hint {
+  margin: 0;
+}
+.event-plan .field-row {
+  align-items: end;
+}
+.event-plan .check-label {
+  display: flex;
+  gap: 10px;
+  align-items: start;
+  line-height: 1.6;
+  margin: 9px 0;
+  font-weight: 400;
+}
+.event-plan fieldset {
+  min-width: 0;
+}
+.event-template-options {
+  border: 1px solid #b1c0a4;
+  border-radius: 5px;
+  padding: 18px;
+  min-width: 0;
+}
+.event-template-options > p {
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 10px 0 18px;
+}
+.event-template-options .module-option {
+  margin: 8px 0;
+}
+.event-template-options legend {
+  font-size: 13px;
+  padding: 0 8px;
+}
+.event-workspace {
+  grid-column: 1/-1;
+  min-width: 0;
+}
+.event-workspace > .tool-actions {
+  justify-content: flex-end;
+}
+.event-workspace h4 {
+  font-size: 17px;
+  margin: 0 0 9px;
+}
+.event-workspace p,
+.event-workspace h2,
+.event-workspace h4 {
+  overflow-wrap: anywhere;
+}
+.event-workspace .entry-body {
+  white-space: pre-wrap;
+}
+.entry-view {
+  display: grid;
+  gap: 8px;
+  font-size: 12px;
+  max-width: 350px;
+  margin: 16px 0;
+}
+.entry-view select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #b1c0a4;
+  background: #fffef9;
+  border-radius: 4px;
+}
+.event-entry {
+  padding: 20px 0;
+  border-bottom: 1px solid #c4d0b8;
+}
+.event-entry .entry-author {
+  font-size: 11px;
+}
+.event-entry-form {
+  border-top: 1px solid #c4d0b8;
+  margin-top: 25px;
+  padding-top: 20px;
+}
+.event-entry-form h3 {
+  margin-top: 0;
+}
+.related-sessions {
+  border: 1px solid #c4d0b8;
+  padding: 16px;
+  margin: 18px 0;
+}
+.event-workspace [aria-pressed="true"] {
+  background: #e4eddc !important;
+  border-color: #17614a !important;
+}
+@media (max-width: 700px) {
+  .event-plan,
+  .event-template-options {
+    padding: 13px;
+  }
+  .event-plan .field-row .button {
+    justify-self: start;
+  }
+  .event-workspace {
+    padding: 17px;
+  }
+  .event-template-options .module-option {
+    padding: 12px;
+  }
+  .event-workspace .tool-actions {
+    gap: 7px;
+  }
+}

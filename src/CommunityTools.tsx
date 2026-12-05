@@ -1,5 +1,7 @@
+import { EventPlanFields } from "./EventPlanFields.tsx";
+import { EventWorkspace } from "./EventWorkspace.tsx";
 import { PortableProfiles } from "./PortableProfiles.tsx";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   emptyEvent,
   emptyFeatures,
@@ -20,14 +22,31 @@ export function CommunityTools({
   signedIn,
   config,
   view,
+  onWorkspaceDirty,
 }: {
   platform: Platform;
   owner: boolean;
   signedIn: boolean;
   config: CommunityConfig;
   view: "profile" | "events" | "members" | "directory";
+  onWorkspaceDirty: (dirty: boolean) => void;
 }) {
   const [loading, setLoading] = useState(true);
+  const [workspaceId, setWorkspaceId] = useState<string | null>(null);
+  const [workspaceDirty, setWorkspaceDirty] = useState(false),
+    [workspaceRefresh, setWorkspaceRefresh] = useState(0);
+  const updateWorkspaceDirty = useCallback(
+    (dirty: boolean) => {
+      setWorkspaceDirty(dirty);
+      onWorkspaceDirty(dirty);
+      if (!dirty)
+        setError((current) =>
+          current.startsWith("Save or discard your event entry") ? "" : current,
+        );
+    },
+    [onWorkspaceDirty],
+  );
+
   const [data, setData] = useState<FeatureState>(emptyFeatures),
     [query, setQuery] = useState<FeatureQuery>(emptyQuery),
     [profile, setProfile] = useState<ProfileInput>(emptyProfile),
@@ -75,7 +94,28 @@ export function CommunityTools({
       active = false;
     };
   }, [platform, query, signedIn]);
+  function canChangeEvent() {
+    if (workspaceDirty) {
+      setError(
+        "Save or discard your event entry before leaving this workspace.",
+      );
+      return false;
+    }
+    return true;
+  }
+  function changeQuery(next: FeatureQuery) {
+    if (!canChangeEvent()) return;
+    setError("");
+    setQuery(next);
+  }
+  function openWorkspace(id: string | null) {
+    if (!canChangeEvent()) return;
+    setError("");
+    setWorkspaceId(id);
+    setWorkspaceRefresh((n) => n + 1);
+  }
   async function work(fn: () => Promise<unknown>, message = "Saved.") {
+    if (!canChangeEvent()) return;
     setBusy(true);
     setError("");
     setNotice("");
@@ -90,6 +130,7 @@ export function CommunityTools({
     }
   }
   async function applyPreview() {
+    if (!canChangeEvent()) return;
     if (!preview) return;
     setBusy(true);
     setError("");
@@ -102,7 +143,7 @@ export function CommunityTools({
         registrationAfter: null,
       };
       await load(next);
-      setQuery(next);
+      changeQuery(next);
       setPreview({ ...preview, applied: true });
       setNotice(
         "Import applied. No emails, subscriptions, membership grants, or public profiles were created.",
@@ -399,7 +440,7 @@ export function CommunityTools({
           {data.profileNext && (
             <button
               onClick={() =>
-                setQuery({ ...query, profileAfter: data.profileNext })
+                changeQuery({ ...query, profileAfter: data.profileNext })
               }
             >
               Next profiles
@@ -495,7 +536,7 @@ export function CommunityTools({
           {data.memberNext && (
             <button
               onClick={() =>
-                setQuery({ ...query, memberAfter: data.memberNext })
+                changeQuery({ ...query, memberAfter: data.memberNext })
               }
             >
               Next members
@@ -521,6 +562,13 @@ export function CommunityTools({
                   }}
                 >
                   <h2>{event.id ? "Edit event" : "Create an event"}</h2>
+                  <EventPlanFields
+                    event={event}
+                    config={config}
+                    events={data.events}
+                    onChange={setEvent}
+                    busy={busy}
+                  />
                   <label>
                     Event title
                     <input
@@ -614,6 +662,7 @@ export function CommunityTools({
                     <label>
                       Audience
                       <select
+                        aria-label="Audience"
                         value={event.visibility}
                         onChange={(e) =>
                           setEvent({
@@ -672,6 +721,17 @@ export function CommunityTools({
                 {data.events.map((e) => (
                   <article className="tool-panel" key={e.id}>
                     <h2>{e.title}</h2>
+                    {e.plan?.topic && <p>{e.plan.topic}</p>}
+                    <button
+                      className="button secondary"
+                      onClick={() => {
+                        setNotice("");
+                        setError("");
+                        openWorkspace(e.id);
+                      }}
+                    >
+                      Open event space
+                    </button>
                     <p>{e.description}</p>
                     <p>
                       {new Intl.DateTimeFormat(config.language, {
@@ -751,7 +811,7 @@ export function CommunityTools({
                         </button>
                         <button
                           onClick={() => {
-                            setQuery({
+                            changeQuery({
                               ...query,
                               eventId: e.id,
                               registrationAfter: null,
@@ -770,11 +830,27 @@ export function CommunityTools({
               {data.eventNext && (
                 <button
                   onClick={() =>
-                    setQuery({ ...query, eventAfter: data.eventNext })
+                    changeQuery({ ...query, eventAfter: data.eventNext })
                   }
                 >
                   Next events
                 </button>
+              )}
+              {workspaceId && (
+                <EventWorkspace
+                  key={workspaceId}
+                  eventId={workspaceId}
+                  platform={platform}
+                  config={config}
+                  signedIn={signedIn}
+                  eventRevision={
+                    data.events.find((e) => e.id === workspaceId)?.revision ?? 0
+                  }
+                  refreshKey={workspaceRefresh}
+                  onDirtyChange={updateWorkspaceDirty}
+                  onOpen={openWorkspace}
+                  onClose={() => openWorkspace(null)}
+                />
               )}
               {owner && (
                 <section className="tool-panel fields">
@@ -788,7 +864,7 @@ export function CommunityTools({
                     className="text-button"
                     disabled={busy || !query.eventId}
                     onClick={() => {
-                      setQuery({
+                      changeQuery({
                         ...query,
                         eventId: null,
                         registrationAfter: null,
@@ -1008,7 +1084,7 @@ export function CommunityTools({
                   {data.registrationNext && (
                     <button
                       onClick={() =>
-                        setQuery({
+                        changeQuery({
                           ...query,
                           registrationAfter: data.registrationNext,
                         })

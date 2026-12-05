@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { eventTemplateIds, eventTemplates } from "../shared/event-templates.ts";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   defaultConfig,
   moduleIds,
@@ -60,12 +61,49 @@ export function App({
     "profile" | "events" | "members" | "directory" | null
   >(null);
   const [authRevision, setAuthRevision] = useState(0);
+  const [workspaceDirty, setWorkspaceDirty] = useState(false);
+  const updateWorkspaceDirty = useCallback((dirty: boolean) => {
+    setWorkspaceDirty(dirty);
+    if (!dirty)
+      setError((current) =>
+        current.startsWith("Save or discard your event entry") ? "" : current,
+      );
+  }, []);
+  useEffect(() => {
+    if (!workspaceDirty) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [workspaceDirty]);
+  function canNavigate() {
+    if (workspaceDirty) {
+      setError(
+        "Save or discard your event entry before leaving this workspace.",
+      );
+      return false;
+    }
+    setError("");
+    return true;
+  }
+  function navigate(view: typeof toolsView, site = showSite) {
+    if (!canNavigate()) return;
+    setToolsView(view);
+    setShowSite(site);
+  }
+
   useEffect(() => {
     setNotice("");
     setError("");
   }, [toolsView]);
   useEffect(
-    () => platform.onAuthChange?.(() => setAuthRevision((n) => n + 1)),
+    () =>
+      platform.onAuthChange?.(() => {
+        updateWorkspaceDirty(false);
+        setAuthRevision((n) => n + 1);
+      }),
     [platform],
   );
   const heading = useRef<HTMLHeadingElement>(null);
@@ -194,8 +232,7 @@ export function App({
           className="wordmark"
           onClick={(e) => {
             e.preventDefault();
-            setToolsView(null);
-            setShowSite(false);
+            navigate(null, false);
           }}
         >
           <span className="brandmark" aria-hidden="true">
@@ -216,8 +253,7 @@ export function App({
             <button
               className="text-button"
               onClick={() => {
-                setToolsView(null);
-                setShowSite(!showSite);
+                navigate(null, !showSite);
               }}
             >
               {showSite ? "Back to setup" : "Preview site"}{" "}
@@ -230,32 +266,28 @@ export function App({
         <nav className="community-nav" aria-label="Community tools">
           <button
             onClick={() => {
-              setToolsView(null);
-              setShowSite(true);
+              navigate(null, true);
             }}
           >
             Community home
           </button>
           {config.modules.includes("profiles") && (
             <>
-              <button onClick={() => setToolsView("directory")}>Members</button>
-              <button onClick={() => setToolsView("profile")}>
-                My profile
-              </button>
+              <button onClick={() => navigate("directory")}>Members</button>
+              <button onClick={() => navigate("profile")}>My profile</button>
             </>
           )}
           {config.modules.includes("events") && (
-            <button onClick={() => setToolsView("events")}>Events</button>
+            <button onClick={() => navigate("events")}>Events</button>
           )}
           {owner && (
             <>
-              <button onClick={() => setToolsView("members")}>
+              <button onClick={() => navigate("members")}>
                 Membership review
               </button>
               <button
                 onClick={() => {
-                  setToolsView(null);
-                  setShowSite(false);
+                  navigate(null, false);
                 }}
               >
                 Site setup
@@ -266,6 +298,7 @@ export function App({
             <button
               onClick={() =>
                 void run(async () => {
+                  if (!canNavigate()) return;
                   await platform.signOut();
                   setToolsView(null);
                   setShowSite(true);
@@ -380,6 +413,7 @@ export function App({
               disabled={busy}
               onClick={() =>
                 void run(async () => {
+                  if (!canNavigate()) return;
                   await platform.signOut();
                   location.reload();
                 })
@@ -398,6 +432,7 @@ export function App({
           signedIn={access.signedIn}
           config={config}
           view={toolsView}
+          onWorkspaceDirty={updateWorkspaceDirty}
         />
       ) : access && (showSite || !owner) ? (
         <SitePreview
@@ -642,9 +677,54 @@ export function App({
                       />
                     </label>
                   ))}
+                  {config.modules.includes("events") && (
+                    <fieldset className="event-template-options">
+                      <legend>Event templates available to organizers</legend>
+                      <p>
+                        Choose starting formats. Custom events stay available.
+                        Enable the optional modules above to use their tools.
+                      </p>
+                      {eventTemplateIds.map((id) => (
+                        <label className="module-option" key={id}>
+                          <div>
+                            <strong>{eventTemplates[id].title}</strong>
+                            <small>{eventTemplates[id].description}</small>
+                          </div>
+                          <input
+                            type="checkbox"
+                            checked={(
+                              config.eventTemplates ?? eventTemplateIds
+                            ).includes(id)}
+                            onChange={(e) =>
+                              edit({
+                                ...config,
+                                eventTemplates: e.target.checked
+                                  ? [
+                                      ...(config.eventTemplates ??
+                                        eventTemplateIds),
+                                      id,
+                                    ]
+                                  : (
+                                      config.eventTemplates ?? eventTemplateIds
+                                    ).filter((t) => t !== id),
+                              })
+                            }
+                            aria-label={`Offer ${eventTemplates[id].title}`}
+                          />
+                        </label>
+                      ))}
+                    </fieldset>
+                  )}
+                  {config.modules.includes("projects") &&
+                    !config.modules.includes("events") && (
+                      <p className="fine-print">
+                        Project records currently live in event spaces. Enable
+                        Events to add or view them.
+                      </p>
+                    )}
                   <p className="fine-print">
                     Profiles, events, and profile exchange now have member
-                    tools. Project tools and email delivery are still planned.
+                    tools. Email delivery is still planned.
                   </p>
                 </div>
               )}

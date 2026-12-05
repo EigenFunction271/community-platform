@@ -14,6 +14,8 @@ import {
 } from "../shared/features.ts";
 import { email } from "../shared/luma.ts";
 import type { Id } from "./_generated/dataModel";
+import { projectEvent } from "./eventSpace.ts";
+import { checkEventPlanAccess } from "../shared/event-templates.ts";
 
 export const read = query({
   args: {
@@ -120,35 +122,20 @@ export const read = query({
             .paginate({ cursor: q.eventAfter, numItems: 50 });
           out.events = page.page
             .filter((e) => e.audience !== "draft")
-            .map((e) => ({
-              ...e.payload,
-              id: e._id,
-              revision: e.revision,
-              sourceEventId: e.sourceEventId,
-            }));
+            .map((e) => projectEvent(c, e));
           out.eventNext = page.isDone ? null : page.continueCursor;
         } else if (audience === "public") {
           const page = await ctx.db
             .query("events")
             .withIndex("by_audience", (i) => i.eq("audience", "public"))
             .paginate({ cursor: q.eventAfter, numItems: 50 });
-          out.events = page.page.map((e) => ({
-            ...e.payload,
-            id: e._id,
-            revision: e.revision,
-            sourceEventId: e.sourceEventId,
-          }));
+          out.events = page.page.map((e) => projectEvent(c, e));
           out.eventNext = page.isDone ? null : page.continueCursor;
         } else {
           const page = await ctx.db
             .query("events")
             .paginate({ cursor: q.eventAfter, numItems: 50 });
-          out.events = page.page.map((e) => ({
-            ...e.payload,
-            id: e._id,
-            revision: e.revision,
-            sourceEventId: e.sourceEventId,
-          }));
+          out.events = page.page.map((e) => projectEvent(c, e));
           out.eventNext = page.isDone ? null : page.continueCursor;
         }
       }
@@ -282,6 +269,18 @@ export const command = mutation({
       eventRequired(c);
       const e = validateEvent(cmd.event) as typeof cmd.event;
       const audience = e.published ? e.visibility : "draft";
+      const previous = e.id ? await ctx.db.get(e.id) : null;
+      if (e.id && (!previous || previous.revision !== e.revision))
+        throw new Error("Event changed. Reload before saving.");
+      checkEventPlanAccess(
+        e.plan,
+        previous?.payload.plan,
+        c.config!.modules,
+        c.config!.eventTemplates,
+      );
+      for (const linkedId of e.plan?.relatedEventIds ?? [])
+        if (!(await ctx.db.get(linkedId)))
+          throw new Error("Linked event not found.");
       if (!e.id) {
         if (e.revision !== 0) throw new Error("Invalid new event revision.");
         id = await ctx.db.insert("events", {
@@ -293,9 +292,6 @@ export const command = mutation({
           audience,
         });
       } else {
-        const old = await ctx.db.get(e.id);
-        if (!old || old.revision !== e.revision)
-          throw new Error("Event changed. Reload before saving.");
         await ctx.db.patch(e.id, {
           payload: { ...e, revision: e.revision + 1 },
           revision: e.revision + 1,

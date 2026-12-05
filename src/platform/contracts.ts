@@ -1,4 +1,11 @@
 import type {
+  EventSpace,
+  EventNoteInput,
+  EventNote,
+  EventNotePage,
+  EventNoteQuery,
+} from "../../shared/event-space.ts";
+import type {
   ProfileImportRequest,
   ProfileImportReceipt,
 } from "../../shared/portable.ts";
@@ -52,4 +59,13 @@ export type Platform = {
   applyImport(id: string): Promise<ImportReceipt>;
   importProfile(request: ProfileImportRequest): Promise<ProfileImportReceipt>;
   profileImports(): Promise<ProfileImportReceipt[]>;
+  eventSpace(eventId: string): Promise<EventSpace>;
+  eventNotes(query: EventNoteQuery): Promise<EventNotePage>;
+  saveEventNote(note: EventNoteInput): Promise<EventNote>;
+  moderateEventNote(
+    id: string,
+    revision: number,
+    hidden: boolean,
+  ): Promise<void>;
+  removeEventNote(id: string, revision: number): Promise<void>;
 };

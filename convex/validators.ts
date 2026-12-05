@@ -1,6 +1,18 @@
 import { v } from "convex/values";
 export const configValidator = v.object({
   version: v.literal(1),
+  eventTemplates: v.optional(
+    v.array(
+      v.union(
+        v.literal("build-demo"),
+        v.literal("paper-club"),
+        v.literal("creative-jam"),
+        v.literal("workshop"),
+        v.literal("hackathon"),
+        v.literal("social"),
+      ),
+    ),
+  ),
   preset: v.literal("convex-clerk"),
   template: v.union(
     v.literal("meetup-show-and-tell"),
@@ -24,6 +36,9 @@ export const configValidator = v.object({
       v.literal("projects"),
       v.literal("email"),
       v.literal("profile-exchange"),
+      v.literal("sessions"),
+      v.literal("readings"),
+      v.literal("feedback"),
     ),
   ),
 });

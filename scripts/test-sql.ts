@@ -49,10 +49,11 @@ try {
     ${assertions}
     ${readFileSync(new URL("../tests/sql/features.sql", import.meta.url), "utf8")}
     ${readFileSync(new URL("../tests/sql/portable.sql", import.meta.url), "utf8")}
+    ${readFileSync(new URL("../tests/sql/event-space.sql", import.meta.url), "utf8")}
   `,
   );
   console.log(
-    "PASS: Postgres settings, membership, privacy, events, attendance, reviewed imports, and permissions.",
+    "PASS: Postgres settings, membership, privacy, events, attendance, reviewed imports, event spaces, note audiences, and permissions.",
   );
   console.log(
     "Supabase Auth and PostgREST were simulated at the database boundary, not exercised as live services.",

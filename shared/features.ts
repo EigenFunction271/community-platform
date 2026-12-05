@@ -1,3 +1,4 @@
+import { validateEventPlan, type EventPlan } from "./event-templates.ts";
 export type Member = {
   id: string;
   displayName: string;
@@ -24,6 +25,7 @@ export type PublicProfile = {
   attendance: { eventId: string; title: string }[];
 };
 export type EventInput = {
+  plan?: EventPlan;
   id: string | null;
   title: string;
   description: string;
@@ -120,7 +122,7 @@ export function emptyProfile(): ProfileInput {
     revision: 0,
   };
 }
-export function emptyEvent(): EventInput {
+export function emptyEvent(): Omit<EventInput, "plan"> {
   return {
     id: null,
     title: "",
@@ -155,7 +157,7 @@ export function validLink(value: unknown): string {
   if (!link) return "";
   const u = new URL(link);
   if (u.protocol !== "https:" || u.username || u.password)
-    throw new Error("Profile links must use HTTPS without credentials.");
+    throw new Error("Links must use HTTPS without credentials.");
   return link;
 }
 export function revision(value: unknown): number {
@@ -231,6 +233,7 @@ export function validateEvent(value: unknown): EventInput {
           "lifecycle",
           "published",
           "revision",
+          "plan",
         ].includes(k),
     )
   )
@@ -253,7 +256,11 @@ export function validateEvent(value: unknown): EventInput {
     typeof e.published !== "boolean"
   )
     throw new Error("Invalid event visibility or status.");
+  const plan = e.plan !== undefined ? validateEventPlan(e.plan) : undefined;
+  if (e.id !== null && plan?.relatedEventIds.includes(e.id))
+    throw new Error("An event cannot link to itself.");
   return {
+    ...(plan ? { plan } : {}),
     id: e.id,
     title: text(e.title, 160, true),
     description: text(e.description, 4000),

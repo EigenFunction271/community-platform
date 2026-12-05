@@ -1,3 +1,8 @@
+import type {
+  EventSpace,
+  EventNote,
+  EventNotePage,
+} from "../../shared/event-space.ts";
 import {
   validateSnapshot,
   type ProfileImportReceipt,
@@ -72,10 +77,20 @@ export function supabasePlatform(url: string, key: string): Platform {
       if (error) throw new Error(error.message);
     },
     onAuthChange(listener) {
-      const { data } = client.auth.onAuthStateChange((event) => {
-        if (event === "SIGNED_IN") authError = undefined;
-        if (event === "SIGNED_IN" || event === "SIGNED_OUT")
+      let identity: string | null | undefined;
+      const { data } = client.auth.onAuthStateChange((event, session) => {
+        const nextIdentity = session?.user.id ?? null;
+        if (event === "INITIAL_SESSION") identity = nextIdentity;
+        if (event === "SIGNED_IN") {
+          authError = undefined;
+          if (nextIdentity !== identity) {
+            identity = nextIdentity;
+            queueMicrotask(listener);
+          }
+        } else if (event === "SIGNED_OUT" && identity !== null) {
+          identity = null;
           queueMicrotask(listener);
+        }
       });
       return () => data.subscription.unsubscribe();
     },
@@ -113,6 +128,25 @@ export function supabasePlatform(url: string, key: string): Platform {
       }),
     profileImports: () =>
       rpc<ProfileImportReceipt[]>("community_profile_imports"),
+    eventSpace: (eventId) =>
+      rpc<EventSpace>("community_event_space", { p_event_id: eventId }),
+    eventNotes: (query) =>
+      rpc<EventNotePage>("community_event_notes", { p_query: query }),
+    saveEventNote: (note) =>
+      rpc<EventNote>("community_event_note_save", { p_note: note }),
+    async moderateEventNote(id, revision, hidden) {
+      await rpc("community_event_note_moderate", {
+        p_id: id,
+        p_revision: revision,
+        p_hidden: hidden,
+      });
+    },
+    async removeEventNote(id, revision) {
+      await rpc("community_event_note_remove", {
+        p_id: id,
+        p_revision: revision,
+      });
+    },
     applyImport: (id) =>
       rpc<ImportReceipt>("community_luma_apply", { p_batch_id: id }),
   };

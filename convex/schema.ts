@@ -1,5 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
+import { noteInput } from "./eventSpaceValidators.ts";
 import { configValidator } from "./validators.ts";
 import { profileImportReceipt } from "./portableValidators.ts";
 import {
@@ -10,6 +11,21 @@ import {
 } from "./featureValidators.ts";
 
 export default defineSchema({
+  eventNotes: defineTable({
+    eventId: v.id("events"),
+    author: v.string(),
+    authorName: v.string(),
+    kind: noteInput.fields.kind,
+    title: v.string(),
+    body: v.string(),
+    url: v.string(),
+    repositoryUrl: v.string(),
+    audience: noteInput.fields.audience,
+    revision: v.number(),
+    hidden: v.boolean(),
+  })
+    .index("by_eventId_and_kind_and_audience", ["eventId", "kind", "audience"])
+    .index("by_eventId_and_kind_and_author", ["eventId", "kind", "author"]),
   profileImports: defineTable({
     memberId: v.id("members"),
     requestId: v.string(),

@@ -64,6 +64,23 @@ Provider MCP tools are optional. Scope them to the selected development project.
 
 The Luma API needs separate server configuration. AISEA and Malaysian.AI file exchange requires the export update on each source installation. See [portable profiles](../portable-profiles.md). Do not report a source update as deployed because its code exists.
 
+## Event template and space verification
+
+1. Follow [event spaces](../event-spaces.md) to review the six templates and module dependencies.
+2. In setup, select the event templates available to organizers.
+3. Enable Events and the optional Projects, Linked sessions, Readings, or Feedback modules needed for the test.
+4. Publish the settings on a synthetic development installation.
+5. Create an event with **Event template** and **Apply template defaults**.
+6. Verify that applying defaults preserves edited metadata and enables only tools permitted by community settings.
+7. Save explicit related-session links. Verify the 12-link limit, duplicate rejection, self-link rejection, and each target's access rules.
+8. Use **Open event space** and **Save event entry** to create synthetic projects, readings, and feedback.
+9. Verify Private, Organizers, Members, and Public reads from separate sessions. The owner must not read another member's Private entry.
+10. Verify author editing and removal. Verify owner reading curation and permitted public moderation.
+11. Verify that entries remain after the event ends and add no registration, check-in, or attendance confirmation.
+12. Disable a relevant module. Verify backend enforcement as well as the displayed controls.
+
+Related-session links are directional. They do not create a global program, shared registration, or a cross-community connector. Existing settings and events without the new template fields must remain readable. Run `npm run check`, `npm test`, `npm run build`, and the relevant SQL and browser checks. Report the selected preset and target. Do not use real rosters for these checks.
+
 ## Verify an independent profile exchange
 
 1. Enable Profiles and Profile exchange, then publish settings on two test installations.

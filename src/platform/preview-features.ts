@@ -1,3 +1,5 @@
+import { validateEventNote, type EventNote } from "../../shared/event-space.ts";
+import { checkEventPlanAccess } from "../../shared/event-templates.ts";
 import {
   mergeSnapshot,
   validateSnapshot,
@@ -23,6 +25,7 @@ import type { Platform } from "./contracts.ts";
 type Stored = Omit<FeatureState, "registrations"> & {
   registrations: (Registration & { sourceGuestId?: string })[];
   imports?: ProfileImportReceipt[];
+  notes?: EventNote[];
   batches: Record<
     string,
     { preview: ImportPreview; eventId: string; revision: number }
@@ -40,6 +43,11 @@ export function previewFeatures(
   | "applyImport"
   | "importProfile"
   | "profileImports"
+  | "eventSpace"
+  | "eventNotes"
+  | "saveEventNote"
+  | "moderateEventNote"
+  | "removeEventNote"
 > {
   const key = `community-platform.features.v1.${preset}`;
   const read = (): Stored =>
@@ -58,7 +66,96 @@ export function previewFeatures(
       throw new Error("Join the community first.");
     return d;
   }
+  function context(eventId: string) {
+    requireModule(current(), "events");
+    const d = read(),
+      event = d.events.find((e) => e.id === eventId);
+    if (!event) throw new Error("Event not found.");
+    return {
+      event,
+      related: current().modules.includes("sessions")
+        ? d.events.filter((e) => event.plan?.relatedEventIds.includes(e.id))
+        : [],
+      owner: true,
+      canContribute: true,
+    };
+  }
+  function noteTool(eventId: string, kind: "project" | "reading" | "feedback") {
+    const c = context(eventId);
+    const module =
+      kind === "project"
+        ? "projects"
+        : kind === "reading"
+          ? "readings"
+          : "feedback";
+    requireModule(current(), module);
+    if (!c.event.plan?.tools.includes(module))
+      throw new Error("This event tool is disabled.");
+    return c;
+  }
   return {
+    async eventSpace(eventId) {
+      return context(eventId);
+    },
+    async eventNotes(query) {
+      noteTool(query.eventId, query.kind);
+      const rows = (read().notes ?? [])
+        .filter(
+          (n) =>
+            n.eventId === query.eventId &&
+            n.kind === query.kind &&
+            (query.audience === "mine" || n.audience === query.audience) &&
+            (!query.after || n.id > query.after),
+        )
+        .sort((a, b) => a.id.localeCompare(b.id))
+        .slice(0, 50);
+      return { notes: rows, next: rows.length === 50 ? rows.at(-1)!.id : null };
+    },
+    async saveEventNote(value) {
+      const note = validateEventNote(value);
+      noteTool(note.eventId, note.kind);
+      const d = read();
+      const old = d.notes?.find((n) => n.id === note.id);
+      if (note.id && (!old || old.revision !== note.revision))
+        throw new Error("Entry changed. Reload before saving.");
+      if (!note.id && note.revision !== 0)
+        throw new Error("Invalid new entry revision.");
+      if (old && (old.kind !== note.kind || old.eventId !== note.eventId))
+        throw new Error("Entry event and kind cannot change.");
+      const row: EventNote = {
+        ...note,
+        id: note.id ?? crypto.randomUUID(),
+        revision: note.revision + 1,
+        authorName: d.me?.displayName ?? "Organizer",
+        own: true,
+        hidden: old?.hidden ?? false,
+      };
+      d.notes = old
+        ? (d.notes ?? []).map((n) => (n.id === row.id ? row : n))
+        : [...(d.notes ?? []), row];
+      write(d);
+      return row;
+    },
+    async moderateEventNote(id, revision, hidden) {
+      const d = read(),
+        n = d.notes?.find((n) => n.id === id);
+      if (!n || n.revision !== revision)
+        throw new Error("Entry changed. Reload before saving.");
+      noteTool(n.eventId, n.kind);
+      if (!["members", "public"].includes(n.audience))
+        throw new Error("Only shared entries can be moderated.");
+      n.hidden = hidden;
+      n.revision++;
+      write(d);
+    },
+    async removeEventNote(id, revision) {
+      const d = read(),
+        n = d.notes?.find((n) => n.id === id);
+      if (!n || n.revision !== revision)
+        throw new Error("Entry changed. Reload before saving.");
+      d.notes = d.notes!.filter((row) => row.id !== id);
+      write(d);
+    },
     async profileImports() {
       return (requireExchange().imports ?? []).slice(-20).reverse();
     },
@@ -142,6 +239,18 @@ export function previewFeatures(
         requireModule(current(), "events");
         const e = validateEvent(cmd.event);
         const old = d.events.find((row) => row.id === e.id);
+        checkEventPlanAccess(
+          e.plan,
+          old?.plan,
+          current().modules,
+          current().eventTemplates,
+        );
+        if (
+          e.plan?.relatedEventIds.some(
+            (id) => !d.events.some((event) => event.id === id),
+          )
+        )
+          throw new Error("Linked event not found.");
         if (e.id && (!old || old.revision !== e.revision))
           throw new Error("Event changed. Reload before saving.");
         id = e.id ?? crypto.randomUUID();

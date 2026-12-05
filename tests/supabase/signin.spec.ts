@@ -153,6 +153,14 @@ test("Supabase email sign-in, owner setup, profiles, events, and reviewed Luma C
   await page
     .getByRole("switch", { name: "Profile exchange", exact: true })
     .check();
+  for (const name of [
+    "Events and participation",
+    "Projects",
+    "Linked sessions",
+    "Readings and shared notes",
+    "Event feedback",
+  ])
+    await page.getByRole("switch", { name, exact: true }).check();
   await page.getByRole("button", { name: /Review and launch/ }).click();
   await page
     .getByRole("button", { name: "Publish community settings", exact: true })
@@ -177,10 +185,38 @@ test("Supabase email sign-in, owner setup, profiles, events, and reviewed Luma C
   await page.getByRole("button", { name: "Save profile", exact: true }).click();
   await page.getByRole("button", { name: "Events", exact: true }).click();
   const title = `Test event ${Date.now()}`;
+  const hiddenSessionTitle = `Member follow-up ${Date.now()}`;
+  const lumaSourceId = `evt-test-${Date.now()}`;
   await page.getByLabel("Event title", { exact: true }).fill(title);
+  await page
+    .getByLabel("Event template", { exact: true })
+    .selectOption("workshop");
+  await page
+    .getByRole("button", { name: "Apply template defaults", exact: true })
+    .click();
   await page.getByLabel("Start, UTC", { exact: true }).fill("2026-12-10T10:00");
   await page.getByLabel("End, UTC", { exact: true }).fill("2026-12-10T12:00");
   await page.getByLabel("Publish this event to the selected audience").check();
+  await page.getByRole("button", { name: "Save event", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Event saved");
+  await page
+    .getByLabel("Event title", { exact: true })
+    .fill(hiddenSessionTitle);
+  await page.getByLabel("Start, UTC", { exact: true }).fill("2026-12-11T10:00");
+  await page.getByLabel("End, UTC", { exact: true }).fill("2026-12-11T12:00");
+  await page.getByLabel("Audience", { exact: true }).selectOption("members");
+  await page.getByLabel("Publish this event to the selected audience").check();
+  await page.getByRole("button", { name: "Save event", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Event saved");
+  await page
+    .locator("article")
+    .filter({ has: page.getByRole("heading", { name: title, exact: true }) })
+    .getByRole("button", { name: "Edit event", exact: true })
+    .click();
+  await page
+    .getByRole("group", { name: "Link to related sessions", exact: true })
+    .getByRole("checkbox", { name: new RegExp(hiddenSessionTitle) })
+    .check();
   await page.getByRole("button", { name: "Save event", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Event saved");
   const memberName = `Test builder ${Date.now()}`;
@@ -255,9 +291,7 @@ test("Supabase email sign-in, owner setup, profiles, events, and reviewed Luma C
     .getByRole("button", { name: "Confirm attendance", exact: true })
     .click();
   await expect(page.getByRole("status")).toContainText("confirmation updated");
-  await page
-    .getByLabel("Luma event ID", { exact: true })
-    .fill(`evt-test-${Date.now()}`);
+  await page.getByLabel("Luma event ID", { exact: true }).fill(lumaSourceId);
   await page
     .getByLabel("CSV text", { exact: true })
     .fill(
@@ -338,11 +372,180 @@ test("Supabase email sign-in, owner setup, profiles, events, and reviewed Luma C
   await expect(member.getByLabel("About you", { exact: true })).toHaveValue(
     incoming.profile.bio,
   );
+  await member.getByRole("button", { name: "Events", exact: true }).click();
+  await member
+    .locator("article")
+    .filter({ has: member.getByRole("heading", { name: title, exact: true }) })
+    .getByRole("button", { name: "Open event space", exact: true })
+    .click();
+  const memberSpace = member.getByRole("region", {
+    name: "Event space",
+    exact: true,
+  });
+  await expect(
+    memberSpace.getByRole("button", { name: hiddenSessionTitle, exact: true }),
+  ).toBeVisible();
+  const projectTitle = `Working project ${Date.now()}`;
+  await memberSpace
+    .getByLabel("Entry title", { exact: true })
+    .fill(projectTitle);
+  await memberSpace
+    .getByLabel("Entry details", { exact: true })
+    .fill("A working prototype with a useful next step.");
+  await memberSpace
+    .getByLabel("Project or demo URL", { exact: true })
+    .fill("https://demo.example.test");
+  await memberSpace
+    .getByLabel("Repository URL", { exact: true })
+    .fill("https://github.com/example/test");
+  await memberSpace
+    .getByLabel("Entry audience", { exact: true })
+    .selectOption("public");
+  await memberSpace
+    .getByRole("button", { name: "Save event entry", exact: true })
+    .click();
+  await expect(memberSpace.getByRole("status")).toContainText(
+    "Event entry saved",
+  );
+  await memberSpace
+    .getByRole("button", { name: "Feedback", exact: true })
+    .click();
+  await expect(
+    memberSpace.getByLabel("Entry audience", { exact: true }),
+  ).toHaveValue("organizers");
+  const organizerFeedback = `Organizer feedback ${Date.now()}`;
+  await memberSpace
+    .getByLabel("Entry title", { exact: true })
+    .fill(organizerFeedback);
+  await memberSpace
+    .getByLabel("Entry details", { exact: true })
+    .fill("More time for peer feedback would help.");
+  await memberSpace
+    .getByRole("button", { name: "Save event entry", exact: true })
+    .click();
+  await expect(memberSpace.getByRole("status")).toContainText(
+    "Event entry saved",
+  );
+  const privateFeedback = `Private reflection ${Date.now()}`;
+  await memberSpace
+    .getByLabel("Entry title", { exact: true })
+    .fill(privateFeedback);
+  await memberSpace
+    .getByLabel("Entry details", { exact: true })
+    .fill("This reflection stays with its author.");
+  await memberSpace
+    .getByLabel("Entry audience", { exact: true })
+    .selectOption("private");
+  await memberSpace
+    .getByRole("button", { name: "Save event entry", exact: true })
+    .click();
+  await expect(
+    memberSpace.getByRole("heading", { name: privateFeedback, exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Events", exact: true }).click();
+  await page
+    .locator("article")
+    .filter({ has: page.getByRole("heading", { name: title, exact: true }) })
+    .getByRole("button", { name: "Open event space", exact: true })
+    .click();
+  const ownerSpace = page.getByRole("region", {
+    name: "Event space",
+    exact: true,
+  });
+  await ownerSpace
+    .getByRole("button", { name: "Readings and notes", exact: true })
+    .click();
+  const readingTitle = `Event reading ${Date.now()}`;
+  await ownerSpace
+    .getByLabel("Entry title", { exact: true })
+    .fill(readingTitle);
+  await ownerSpace
+    .getByLabel("Entry details", { exact: true })
+    .fill("Read the introduction and bring a question.");
+  await ownerSpace
+    .getByLabel("Resource URL", { exact: true })
+    .fill("https://papers.example.test/synthetic");
+  await ownerSpace
+    .getByLabel("Entry audience", { exact: true })
+    .selectOption("public");
+  await ownerSpace
+    .getByRole("button", { name: "Save event entry", exact: true })
+    .click();
+  await expect(ownerSpace.getByRole("status")).toContainText(
+    "Event entry saved",
+  );
+  await ownerSpace
+    .getByRole("button", { name: "Feedback", exact: true })
+    .click();
+  await ownerSpace
+    .getByLabel("View entries", { exact: true })
+    .selectOption("organizers");
+  await expect(
+    ownerSpace.getByRole("heading", { name: organizerFeedback, exact: true }),
+  ).toBeVisible();
+  await expect(
+    ownerSpace.getByRole("heading", { name: privateFeedback, exact: true }),
+  ).toHaveCount(0);
+  await ownerSpace
+    .getByLabel("View entries", { exact: true })
+    .selectOption("private");
+  await expect(
+    ownerSpace.getByRole("heading", { name: privateFeedback, exact: true }),
+  ).toHaveCount(0);
+  await member.reload();
+  await member.getByRole("button", { name: "Events", exact: true }).click();
+  await member
+    .locator("article")
+    .filter({ has: member.getByRole("heading", { name: title, exact: true }) })
+    .getByRole("button", { name: "Open event space", exact: true })
+    .click();
+  await expect(
+    memberSpace.getByRole("heading", { name: projectTitle, exact: true }),
+  ).toBeVisible();
+  await memberSpace
+    .getByRole("button", { name: "Feedback", exact: true })
+    .click();
+  await expect(
+    memberSpace.getByRole("heading", { name: privateFeedback, exact: true }),
+  ).toBeVisible();
+  await memberSpace
+    .getByRole("button", { name: "Readings and notes", exact: true })
+    .click();
+  await expect(
+    memberSpace.getByRole("heading", { name: readingTitle, exact: true }),
+  ).toBeVisible();
   const anon = createClient(s.API_URL, s.PUBLISHABLE_KEY ?? s.ANON_KEY, {
     auth: { persistSession: false },
   });
   const result = await anon.rpc("community_features", { p_query: {} });
   expect(result.error).toBeNull();
+  const eventRecord = (
+    result.data.events as { id: string; title: string }[]
+  ).find((e) => e.title === title)!;
+  const anonymousSpace = await anon.rpc("community_event_space", {
+    p_event_id: eventRecord.id,
+  });
+  expect(anonymousSpace.error).toBeNull();
+  expect(anonymousSpace.data.related).toEqual([]);
+  expect(JSON.stringify(anonymousSpace.data)).not.toContain(hiddenSessionTitle);
+  for (const kind of ["project", "reading", "feedback"]) {
+    const notes = await anon.rpc("community_event_notes", {
+      p_query: {
+        eventId: eventRecord.id,
+        kind,
+        audience: "public",
+        after: null,
+      },
+    });
+    expect(notes.error).toBeNull();
+    const text = JSON.stringify(notes.data);
+    expect(text).not.toContain(organizerFeedback);
+    expect(text).not.toContain(privateFeedback);
+    expect(text).not.toContain(memberEmail);
+    if (kind === "project") expect(text).toContain(projectTitle);
+    if (kind === "reading") expect(text).toContain(readingTitle);
+  }
+
   expect(JSON.stringify(result.data)).not.toContain(memberEmail);
   expect(JSON.stringify(result.data)).not.toContain("Private biography");
   expect(JSON.stringify(result.data)).not.toContain(incoming.profile.bio);
@@ -362,9 +565,7 @@ test("Supabase email sign-in, owner setup, profiles, events, and reviewed Luma C
     p_actor: ownerId,
     p_event_id: null,
     p_snapshot: {
-      sourceEventId: await page
-        .getByLabel("Luma event ID", { exact: true })
-        .inputValue(),
+      sourceEventId: lumaSourceId,
       calendarId: "cal-test",
       event: null,
       guests: [],

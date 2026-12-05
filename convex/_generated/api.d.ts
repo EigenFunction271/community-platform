@@ -10,6 +10,8 @@
 
 import type * as bootstrap from "../bootstrap.js";
 import type * as community from "../community.js";
+import type * as eventSpace from "../eventSpace.js";
+import type * as eventSpaceValidators from "../eventSpaceValidators.js";
 import type * as featureAccess from "../featureAccess.js";
 import type * as featureValidators from "../featureValidators.js";
 import type * as features from "../features.js";
@@ -28,6 +30,8 @@ import type {
 declare const fullApi: ApiFromModules<{
   bootstrap: typeof bootstrap;
   community: typeof community;
+  eventSpace: typeof eventSpace;
+  eventSpaceValidators: typeof eventSpaceValidators;
   featureAccess: typeof featureAccess;
   featureValidators: typeof featureValidators;
   features: typeof features;

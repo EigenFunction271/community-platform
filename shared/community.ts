@@ -1,3 +1,4 @@
+import { eventTemplateIds, type EventTemplateId } from "./event-templates.ts";
 export const presets = ["supabase", "convex-clerk"] as const;
 export type Preset = (typeof presets)[number];
 export const moduleIds = [
@@ -6,10 +7,14 @@ export const moduleIds = [
   "projects",
   "email",
   "profile-exchange",
+  "sessions",
+  "readings",
+  "feedback",
 ] as const;
 export type ModuleId = (typeof moduleIds)[number];
 export type CommunityConfig = {
   version: 1;
+  eventTemplates?: EventTemplateId[];
   preset: Preset;
   template: "meetup-show-and-tell" | "build-group";
   name: string;
@@ -39,15 +44,35 @@ export const modules: Record<
   },
   projects: {
     title: "Projects",
-    description: "Work, collaborators, and requests for help.",
+    description: "Keep projects, demos, and requests for help with events.",
     dependsOn: ["profiles"],
-    stage: "Project tools are next",
+    stage: "Event projects, demo links, and repository links",
   },
   email: {
     title: "Community email",
     description: "Reviewed invitations and list preferences.",
     dependsOn: [],
     stage: "Delivery is not connected",
+  },
+  sessions: {
+    title: "Linked sessions",
+    description: "Connect preparation, build, demo, and follow-up sessions.",
+    dependsOn: ["events"],
+    stage: "Related sessions with separate access rules",
+  },
+  readings: {
+    title: "Readings and shared notes",
+    description:
+      "Keep papers, exercises, links, and discussion questions with an event.",
+    dependsOn: ["events"],
+    stage: "Organizer-curated event resources",
+  },
+  feedback: {
+    title: "Event feedback",
+    description:
+      "Keep feedback private, send it to organizers, or share it by choice.",
+    dependsOn: ["events"],
+    stage: "Member-controlled feedback audiences",
   },
   "profile-exchange": {
     title: "Profile exchange",
@@ -80,7 +105,7 @@ export const templates: Record<
     title: "Build group",
     description:
       "Work on projects together. Find collaborators and share progress.",
-    modules: ["profiles", "projects"],
+    modules: ["profiles", "events", "projects"],
     questions: [
       "What is your current project?",
       "How would you like to contribute?",
@@ -91,6 +116,7 @@ export const templates: Record<
 export function defaultConfig(preset: Preset = "supabase"): CommunityConfig {
   return {
     version: 1,
+    eventTemplates: [...eventTemplateIds],
     preset,
     template: "meetup-show-and-tell",
     name: "Our builder community",
@@ -126,6 +152,7 @@ export function validateConfig(
     "membership",
     "profileQuestions",
     "modules",
+    "eventTemplates",
   ];
   if (Object.keys(c).some((key) => !keys.includes(key)))
     throw new Error("Unknown settings field.");
@@ -172,6 +199,14 @@ export function validateConfig(
     new Set(c.modules).size !== c.modules.length
   )
     throw new Error("Choose valid modules without duplicates.");
+  if (
+    c.eventTemplates !== undefined &&
+    (!Array.isArray(c.eventTemplates) ||
+      c.eventTemplates.length > eventTemplateIds.length ||
+      c.eventTemplates.some((id) => !eventTemplateIds.includes(id)) ||
+      new Set(c.eventTemplates).size !== c.eventTemplates.length)
+  )
+    throw new Error("Choose supported event templates without duplicates.");
   for (const id of c.modules as ModuleId[])
     for (const dependency of modules[id].dependsOn) {
       if (!c.modules.includes(dependency))
@@ -185,6 +220,9 @@ export function validateConfig(
     description: (c.description as string).trim(),
     profileQuestions: c.profileQuestions.map((q) => (q as string).trim()),
     modules: [...c.modules],
+    ...(c.eventTemplates !== undefined
+      ? { eventTemplates: [...(c.eventTemplates as EventTemplateId[])] }
+      : {}),
   } as CommunityConfig;
 }
 export function selectTemplate(

@@ -24,7 +24,33 @@ export const profile = v.object({
   id: v.id("members"),
   ...profileInput.fields,
 });
+export const eventPlan = v.object({
+  template: v.union(
+    v.literal("custom"),
+    v.literal("build-demo"),
+    v.literal("paper-club"),
+    v.literal("creative-jam"),
+    v.literal("workshop"),
+    v.literal("hackathon"),
+    v.literal("social"),
+  ),
+  topic: v.string(),
+  audience: v.string(),
+  prerequisites: v.string(),
+  participation: v.string(),
+  host: v.string(),
+  cohosts: v.array(v.string()),
+  tools: v.array(
+    v.union(
+      v.literal("projects"),
+      v.literal("readings"),
+      v.literal("feedback"),
+    ),
+  ),
+  relatedEventIds: v.array(v.id("events")),
+});
 export const eventInput = v.object({
+  plan: v.optional(eventPlan),
   id: v.union(v.id("events"), v.null()),
   title: v.string(),
   description: v.string(),

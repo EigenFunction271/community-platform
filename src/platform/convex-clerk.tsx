@@ -97,6 +97,31 @@ export function useConvexPlatform(): Platform {
         importProfile: (request) =>
           client.mutation(api.portable.importProfile, { request }),
         profileImports: () => client.query(api.portable.ownImports, {}),
+        eventSpace: (eventId) =>
+          client.query(api.eventSpace.context, {
+            eventId: eventId as Id<"events">,
+          }),
+        eventNotes: (query) =>
+          client.query(api.eventSpace.list, {
+            query: query as FunctionArgs<typeof api.eventSpace.list>["query"],
+          }),
+        saveEventNote: (note) =>
+          client.mutation(api.eventSpace.save, {
+            note: note as FunctionArgs<typeof api.eventSpace.save>["note"],
+          }),
+        moderateEventNote: async (id, revision, hidden) => {
+          await client.mutation(api.eventSpace.moderate, {
+            id: id as Id<"eventNotes">,
+            revision,
+            hidden,
+          });
+        },
+        removeEventNote: async (id, revision) => {
+          await client.mutation(api.eventSpace.remove, {
+            id: id as Id<"eventNotes">,
+            revision,
+          });
+        },
         applyImport: (id) =>
           client.mutation(api.luma.apply, { id: id as Id<"lumaBatches"> }),
       }) satisfies Platform,
