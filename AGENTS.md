@@ -2,17 +2,20 @@
 
 Start with `README.md` and `docs/quickstart/agent.md`.
 
-- Supabase is the default. Convex with Clerk is an optional installation preset.
+- Supabase is the only backend. The browser preview mode needs no provider.
+- Layout: `apps/web` is the app. `packages/core`, `packages/events` and `packages/event-spaces` are versioned `@openforum/*` packages that export TypeScript source. See `docs/architecture.md`.
+- A module is a `defineModule()` manifest in its package. Register it in `apps/web/src/modules.ts`, in display order. Keep existing module IDs stable.
+- Packages import each other by package name, never by relative path. Core must not import a module package.
 - Preserve user changes. Inspect Git status before editing.
-- Keep provider SDK imports inside the platform clients or backend folders.
-- Keep shared validation free of provider imports.
+- Keep provider SDK imports inside `apps/web/src/platform/` or `supabase/`.
+- Keep package code free of provider imports.
 - Ask before adding a new production dependency beyond the approved stack.
 - Pin package versions and keep `package-lock.json` current.
 - Never put server secrets in a `VITE_` variable.
 - Keep migrations additive. Never reset an existing database to finish setup.
 - Inspect actual CLI help. The installed Supabase CLI can differ from current docs.
 - Review Supabase grants, row access, and privileged functions together.
-- Convex functions need argument and return validators and indexed reads.
+- Never rename or edit an applied migration in `supabase/migrations/`.
 - Use synthetic data for tests. Do not read live member rosters to test the wizard.
 - Do not turn Planned connectors into misleading enabled controls.
 - `npm run setup` configures development files only. It does not deploy.

@@ -2,10 +2,10 @@
 
 ## Built
 
-- Supabase default and Convex/Clerk alternative.
+- Supabase backend with Supabase Auth.
 - Shared wizard, template previews, module selection, and settings validation.
 - Local browser preview with no provider accounts.
-- Real settings persistence, draft isolation, and owner claiming for both backends.
+- Real settings persistence, draft isolation, and owner claiming.
 - Development setup helpers and agent-readable diagnostics.
 
 - Member records with open, approval, and invitation-only admission.

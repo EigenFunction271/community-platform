@@ -342,7 +342,7 @@ test("Supabase email sign-in, owner setup, profiles, events, and reviewed Luma C
     })
     .click();
   const portableJson = readFileSync(
-    new URL("tests/fixtures/malaysian-ai-profile-v1.json", root),
+    new URL("packages/core/tests/fixtures/malaysian-ai-profile-v1.json", root),
     "utf8",
   );
   const incoming = JSON.parse(portableJson);

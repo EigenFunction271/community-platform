@@ -43,8 +43,6 @@ The function verifies the bearer token through `Auth.getUser()` and then checks 
 
 For local development, create a gitignored `.setup/luma-functions.env` with those server values. Run `supabase functions serve luma --env-file .setup/luma-functions.env`. For a hosted project, inspect the installed CLI help for `secrets set` and `functions deploy` before selecting a target.
 
-For Convex, set `LUMA_API_KEY` and `LUMA_CALENDAR_ID` on the selected deployment. Deploy the functions. The authenticated `lumaApi.previewEvent` action reads those values. It repeats owner and module checks before saving the preview.
-
 The API connector checks the key's calendar and the event's calendar and management access. It follows guest pagination. A network error, unexpected response, repeated cursor, or limit breach cancels the preview. The fetch uses the fixed Luma API origin. It does not follow redirects.
 
 Select a local event to attach a source. Clear the event selection to create a new event from the API. New API events are unpublished and visible only to members when published. The import does not copy private location details. Repeated imports update the source snapshot and roster. They preserve local event edits.
@@ -64,4 +62,4 @@ See the official [guest list endpoint](https://docs.luma.com/reference/get_v1-ev
 
 This is a manual connector. It has no scheduled sync, webhook, backfill service, deletion workflow, or retention scheduler yet. Applied batches discard their private snapshot. Expired unapplied batches still need an owner-managed retention process before production use.
 
-Convex reconciliation currently supports at most 1,000 retained registrations for one event. Public attendance inspects the latest 100 confirmed, nonremoved registrations. Larger histories need a separate paginated view.
+Public attendance inspects the latest 100 confirmed, nonremoved registrations. Larger histories need a separate paginated view.

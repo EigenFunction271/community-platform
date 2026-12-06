@@ -1,8 +1,8 @@
 # Community platform
 
-A starter that each community lead can fork and run as an independent site. Each fork owns its hosting, accounts, database, and module choices. There is no central service to join. Supabase is the default. Convex with Clerk is the second preset.
+A starter that each community lead can fork and run as an independent site. Each fork owns its hosting, accounts, database, and module choices. There is no central service to join. Supabase is the backend.
 
-The current build includes owner settings, member profiles, admission, event templates, saved event spaces, selected-field profile snapshots, and reviewed Luma imports for both backends. It is an early development release.
+The current build includes owner settings, member profiles, admission, event templates, saved event spaces, selected-field profile snapshots, and reviewed Luma imports. It is an early development release.
 
 ![Community setup with six generated cover styles](docs/images/setup-desktop.webp)
 
@@ -19,14 +19,26 @@ The default is a browser-only preview. It needs no provider account. Preview dat
 
 ## Choose your route
 
-| Route                  | Guide                                           |
-| ---------------------- | ----------------------------------------------- |
-| Nontechnical organizer | [Browser setup](docs/quickstart/human.md)       |
-| Coding agent           | [Agent quickstart](docs/quickstart/agent.md)    |
-| Supabase               | [Supabase setup](docs/quickstart/supabase.md)   |
-| Convex and Clerk       | [Convex setup](docs/quickstart/convex-clerk.md) |
+| Route                  | Guide                                         |
+| ---------------------- | --------------------------------------------- |
+| Nontechnical organizer | [Browser setup](docs/quickstart/human.md)     |
+| Coding agent           | [Agent quickstart](docs/quickstart/agent.md)  |
+| Supabase               | [Supabase setup](docs/quickstart/supabase.md) |
 
-Both presets use the same wizard, validation, templates, and UI. Only the selected preset is connected. Changing the backend of an existing community requires migration.
+## Repository layout
+
+npm workspaces hold the app and the versioned packages:
+
+| Path                      | Package                   | Contents                                                                                            |
+| ------------------------- | ------------------------- | --------------------------------------------------------------------------------------------------- |
+| `apps/web`                | `@openforum/web` (private) | Vite React app, Supabase and preview platform clients, browser tests                               |
+| `packages/core`           | `@openforum/core`         | Community config, appearance, members and profiles, portable profile format, module manifest type  |
+| `packages/events`         | `@openforum/events`       | Events, registrations, event templates, linked sessions, Luma importer (`@openforum/events/adapters/luma`) |
+| `packages/event-spaces`   | `@openforum/event-spaces` | Project, reading, and feedback entries                                                              |
+| `supabase/`               |                           | Migrations, seed, and the `luma` Edge Function                                                      |
+| `scripts/`                |                           | Setup, doctor, verification, and SQL test helpers                                                   |
+
+Packages export TypeScript source with no build step. Each package declares its modules with `defineModule()`. The web app assembles them into a registry in `apps/web/src/modules.ts`. See [architecture](docs/architecture.md).
 
 ## Included
 
@@ -50,7 +62,7 @@ Both presets use the same wizard, validation, templates, and UI. Only the select
 - Reviewed Luma CSV and calendar API imports with repeat-safe apply.
 - Optional selected-field JSON export and private snapshot import.
 - File connectors for updated AISEA and Malaysian.AI source installations.
-- Supabase migrations and Convex backend functions.
+- Supabase migrations and the Luma Edge Function.
 - Backend permission, domain, CLI, and browser tests.
 
 ## Current limits
@@ -65,7 +77,7 @@ Profile exchange uses member-selected files, with no central broker or automatic
 
 The current role model has one owner. Luma imports support up to 200 guests per batch. API reads are manual. Production use still needs deployment checks, a retention process for expired previews, and backup and restore procedures.
 
-The setup helper writes local configuration. It does not provision provider accounts or deploy schemas. The guides cover those steps. Connected mode requires the selected backend and authentication configuration.
+The setup helper writes local configuration. It does not provision provider accounts or deploy schemas. The guides cover those steps. Connected mode requires Supabase and Supabase Auth configuration.
 
 ## Checks
 

@@ -28,8 +28,8 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 - [x] Split `shared/features.ts` into member and event parts
 - [x] Remove Convex and Clerk: `convex/`, Clerk client, preset, quickstart, tests, dependencies
 - [x] Simplify the `Platform` contract to Supabase only
-- [~] Update `AGENTS.md`, README and `docs/architecture.md` for the new layout
-- [~] `npm run check`, `npm test` and `npm run test:browser` pass
+- [x] Update `AGENTS.md`, README and `docs/architecture.md` for the new layout
+- [x] `npm run check`, `npm test` and `npm run test:browser` pass
 - [ ] Review the branch and merge to main
 - [ ] Remove browser preview mode and replace it with a seeded local Supabase
 - [ ] Plan how module migrations live in their packages without renaming applied migrations

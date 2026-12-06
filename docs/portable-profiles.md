@@ -7,7 +7,7 @@ Version 1 copies selected profile fields. Each community keeps its own copy. Lat
 ## Enable exchange on a fork
 
 1. Set up the fork's own backend and hosting with the [agent quickstart](quickstart/agent.md).
-2. Apply all Supabase migrations in order, or deploy the current Convex schema and functions.
+2. Apply all Supabase migrations in order.
 3. Open Site setup and enable Member profiles and Profile exchange.
 4. Publish the community settings.
 5. Test the member flow below with synthetic accounts.
@@ -61,7 +61,7 @@ The source installation must merge and deploy the export update. The receiving c
 
 ## Format and trust
 
-The format is `community-member-profile`, version `1`. See [the JSON Schema](../schemas/member-profile.v1.schema.json) and [synthetic source fixtures](../tests/fixtures/). This is the repo's proposed interchange format.
+The format is `community-member-profile`, version `1`. See [the JSON Schema](../schemas/member-profile.v1.schema.json) and [synthetic source fixtures](../packages/core/tests/fixtures/). This is the repo's proposed interchange format.
 
 ```json
 {

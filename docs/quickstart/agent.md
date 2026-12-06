@@ -22,7 +22,7 @@ Expected diagnostics include `state: "preview_ready"`, `preset: "supabase"`, and
 ## Connected backend
 
 1. Choose an empty development project. Record its exact identifier.
-2. Follow `supabase.md` or `convex-clerk.md` in this directory.
+2. Follow `supabase.md` in this directory.
 3. Put only the selected provider's browser-safe values in `.env.local`.
 4. Run `npm run setup -- --mode=connected --apply`.
 5. Run `npm run doctor -- --json`.

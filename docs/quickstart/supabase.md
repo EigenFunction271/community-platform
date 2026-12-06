@@ -1,6 +1,6 @@
 # Supabase setup
 
-Supabase is the default preset. This app uses Supabase Auth and protected Postgres functions. It does not need Convex or Clerk credentials.
+Supabase is the only backend. This app uses Supabase Auth and protected Postgres functions.
 
 ## Configure an empty development project
 

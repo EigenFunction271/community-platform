@@ -3,7 +3,6 @@
 - [Agent entry point](AGENTS.md)
 - [Agent quickstart](docs/quickstart/agent.md)
 - [Supabase setup](docs/quickstart/supabase.md)
-- [Convex and Clerk setup](docs/quickstart/convex-clerk.md)
 - [Architecture](docs/architecture.md)
 - [Deployment](docs/deployment.md)
 - [Roadmap and current limits](docs/roadmap.md)
