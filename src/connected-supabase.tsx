@@ -6,5 +6,5 @@ const platform = supabasePlatform(
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
 );
 export default function ConnectedSupabase() {
-  return <App platform={platform} initial={defaultConfig("supabase")} />;
+  return <App platform={platform} initial={defaultConfig()} />;
 }

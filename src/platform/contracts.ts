@@ -9,7 +9,7 @@ import type {
   ProfileImportRequest,
   ProfileImportReceipt,
 } from "../../shared/portable.ts";
-import type { CommunityConfig, Preset } from "../../shared/community.ts";
+import type { CommunityConfig } from "../../shared/community.ts";
 import type {
   FeatureQuery,
   FeatureState,
@@ -31,7 +31,6 @@ export type Access = {
   authError?: string;
 };
 export type Platform = {
-  preset: Preset;
   mode: "preview" | "connected";
   access(): Promise<Access>;
   load(): Promise<SiteState | null>;

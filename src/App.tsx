@@ -108,7 +108,7 @@ export function App({
     [platform],
   );
   const heading = useRef<HTMLHeadingElement>(null);
-  const draftKey = `community-platform.draft.${platform.mode}.${platform.preset}.${location.host}`;
+  const draftKey = `community-platform.draft.${platform.mode}.supabase.${location.host}`;
   useEffect(() => {
     let active = true;
     (async () => {
@@ -119,14 +119,14 @@ export function App({
         setAccess(permissions);
         if (permissions.authError) setError(permissions.authError);
         setSaved(state);
-        if (state) setConfig(validateConfig(state.config, platform.preset));
+        if (state) setConfig(validateConfig(state.config));
         if (permissions.owner) {
           const draft = localStorage.getItem(draftKey);
           if (draft) {
             try {
               const local = JSON.parse(draft);
               if (local.baseRevision === (state?.revision ?? 0))
-                setConfig(validateConfig(local.config, platform.preset));
+                setConfig(validateConfig(local.config));
               else
                 setNotice(
                   "Newer backend settings were loaded. The older local draft was not applied.",
@@ -182,7 +182,7 @@ export function App({
   async function save(publish: boolean) {
     await run(async () => {
       const state = await platform.save(
-        validateConfig(config, platform.preset),
+        validateConfig(config),
         saved?.revision ?? 0,
         publish,
       );
@@ -206,7 +206,7 @@ export function App({
     try {
       const blob = new Blob(
         [
-          JSON.stringify(validateConfig(config, platform.preset), null, 2) +
+          JSON.stringify(validateConfig(config), null, 2) +
             "\n",
         ],
         { type: "application/json" },
@@ -243,7 +243,7 @@ export function App({
         </a>
         <div className="top-actions">
           <span className="preset-badge">
-            {platform.preset === "supabase" ? "Supabase" : "Convex + Clerk"}
+            Supabase
           </span>
           <span className="mode-badge">
             {platform.mode === "preview"
@@ -363,7 +363,7 @@ export function App({
               });
             }}
           >
-            {!access.signedIn && platform.preset === "supabase" && (
+            {!access.signedIn && (
               <label>
                 Email
                 <input
@@ -798,9 +798,7 @@ export function App({
                     <div>
                       <dt>Backend</dt>
                       <dd>
-                        {platform.preset === "supabase"
-                          ? "Supabase + Supabase Auth"
-                          : "Convex + Clerk"}
+                        Supabase + Supabase Auth
                       </dd>
                     </div>
                     <div>

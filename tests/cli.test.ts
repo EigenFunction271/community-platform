@@ -41,11 +41,11 @@ describe("agent quickstart commands", () => {
       JSON.parse(readFileSync(join(d, ".setup/state.json"), "utf8")).preset,
     ).toBe("supabase");
   });
-  it("supports Convex preview and rejects a preset switch or production mutation", () => {
+  it("rejects removed presets and production mutation", () => {
     const d = workspace();
-    expect(setup(d, "--preset=convex-clerk", "--apply").status).toBe(0);
+    expect(setup(d, "--apply").status).toBe(0);
     const once = readFileSync(join(d, ".env.local"), "utf8");
-    expect(setup(d, "--preset=supabase", "--apply").status).toBe(1);
+    expect(setup(d, "--preset=convex-clerk", "--apply").status).toBe(1);
     expect(setup(d, "--environment=production", "--apply").status).toBe(1);
     expect(readFileSync(join(d, ".env.local"), "utf8")).toBe(once);
   });

@@ -21,13 +21,10 @@
     "doctor": "node scripts/doctor.ts",
     "verify:setup": "node scripts/verify-setup.ts",
     "bootstrap:secret": "node scripts/bootstrap-secret.ts",
-    "convex:codegen": "convex codegen",
     "preview": "vite preview --host 127.0.0.1"
   },
   "dependencies": {
-    "@clerk/react": "6.20.1",
     "@supabase/supabase-js": "2.120.0",
-    "convex": "1.51.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
@@ -37,7 +34,6 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
-    "convex-test": "0.0.58",
     "typescript": "7.0.2",
     "vite": "8.4.1",
     "vitest": "5.1.2"

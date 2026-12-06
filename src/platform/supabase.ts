@@ -43,7 +43,6 @@ export function supabasePlatform(url: string, key: string): Platform {
     return data as T;
   }
   return {
-    preset: "supabase",
     mode: "connected",
     access: async () => {
       await authReady;
@@ -55,7 +54,7 @@ export function supabasePlatform(url: string, key: string): Platform {
     load: () => rpc<SiteState | null>("community_load"),
     async save(config, revision, publish) {
       return rpc<SiteState>("community_save", {
-        p_config: validateConfig(config, "supabase"),
+        p_config: validateConfig(config),
         p_revision: revision,
         p_publish: publish,
       });

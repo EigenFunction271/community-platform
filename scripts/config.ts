@@ -18,7 +18,7 @@ export function envFile(directory = process.cwd()): Record<string, string> {
 }
 export function preset(value: unknown): Preset {
   if (!presets.includes(value as Preset))
-    throw new Error("Choose supabase or convex-clerk.");
+    throw new Error("Only the supabase preset is supported.");
   return value as Preset;
 }
 export function argumentsFor(
@@ -46,9 +46,7 @@ export function diagnostics(env: Record<string, string>) {
   const required =
     mode === "preview"
       ? []
-      : selected === "supabase"
-        ? ["VITE_SUPABASE_URL", "VITE_SUPABASE_PUBLISHABLE_KEY"]
-        : ["VITE_CONVEX_URL", "VITE_CLERK_PUBLISHABLE_KEY"];
+      : ["VITE_SUPABASE_URL", "VITE_SUPABASE_PUBLISHABLE_KEY"];
   const missing = required.filter((key) => !env[key]?.trim());
   const errors: string[] = [];
   for (const key of required.filter((k) => k.endsWith("_URL")))
@@ -90,13 +88,7 @@ export function diagnostics(env: Record<string, string>) {
     } else if (!sbKey.startsWith("sb_publishable_"))
       errors.push("Use a Supabase publishable key.");
   }
-  if (
-    env.VITE_CLERK_PUBLISHABLE_KEY &&
-    !/^pk_(test|live)_/.test(env.VITE_CLERK_PUBLISHABLE_KEY)
-  )
-    errors.push("Use a Clerk publishable key.");
-  const targetUrl =
-    env[selected === "supabase" ? "VITE_SUPABASE_URL" : "VITE_CONVEX_URL"];
+  const targetUrl = env.VITE_SUPABASE_URL;
   let target: string | null = null;
   try {
     if (targetUrl) target = new URL(targetUrl).origin;

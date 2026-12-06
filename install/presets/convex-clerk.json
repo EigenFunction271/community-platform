@@ -1,9 +1,0 @@
-{
-  "id": "convex-clerk",
-  "default": false,
-  "database": "convex",
-  "auth": "clerk",
-  "browserEnvironment": ["VITE_CONVEX_URL", "VITE_CLERK_PUBLISHABLE_KEY"],
-  "serverEnvironment": ["CLERK_JWT_ISSUER_DOMAIN", "COMMUNITY_BOOTSTRAP_HASH"],
-  "guide": "docs/quickstart/convex-clerk.md"
-}

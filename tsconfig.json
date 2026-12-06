@@ -17,7 +17,6 @@
     "shared",
     "scripts",
     "tests",
-    "convex",
     "vite.config.ts",
     "playwright.config.ts"
   ]

@@ -1,15 +1,14 @@
 import { validateConfig } from "../../shared/community.ts";
-import type { Preset } from "../../shared/community.ts";
 import type { Platform, SiteState } from "./contracts.ts";
 import { previewFeatures } from "./preview-features.ts";
 
-export function previewPlatform(preset: Preset): Platform {
-  const key = `community-platform.preview.v1.${preset}`;
+export function previewPlatform(): Platform {
+  const key = `community-platform.preview.v1.supabase`;
   function read(): SiteState | null {
     const raw = localStorage.getItem(key);
     if (!raw) return null;
     const state = JSON.parse(raw) as SiteState;
-    validateConfig(state.config, preset);
+    validateConfig(state.config);
     if (
       !Number.isSafeInteger(state.revision) ||
       state.revision < 1 ||
@@ -21,8 +20,7 @@ export function previewPlatform(preset: Preset): Platform {
     return state;
   }
   return {
-    ...previewFeatures(preset, read),
-    preset,
+    ...previewFeatures(read),
     mode: "preview",
     access: async () => ({ signedIn: true, owner: true, initialized: true }),
     load: async () => read(),
@@ -33,7 +31,7 @@ export function previewPlatform(preset: Preset): Platform {
           "Settings changed in another tab. Reload before saving.",
         );
       const state = {
-        config: validateConfig(config, preset),
+        config: validateConfig(config),
         revision: revision + 1,
         published: published || previous?.published === true,
       };

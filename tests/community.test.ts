@@ -34,10 +34,10 @@ describe("community configuration boundary", () => {
   });
   it("uses Supabase by default and returns independent template choices", () => {
     const a = defaultConfig();
-    const b = selectTemplate(defaultConfig("convex-clerk"), "build-group");
+    const b = selectTemplate(defaultConfig(), "build-group");
     b.profileQuestions.push("A new question");
     expect(a.preset).toBe("supabase");
-    expect(b.preset).toBe("convex-clerk");
+    expect(b.template).toBe("build-group");
     expect(defaultConfig().profileQuestions).toHaveLength(3);
   });
   it("enables dependencies and removes dependent modules when disabled", () => {
@@ -51,7 +51,7 @@ describe("community configuration boundary", () => {
   });
   it("rejects preset changes, unknown properties, duplicates, and unsafe colours", () => {
     const c = defaultConfig();
-    expect(() => validateConfig(c, "convex-clerk")).toThrow();
+    expect(() => validateConfig({ ...c, preset: "convex-clerk" })).toThrow();
     expect(() => validateConfig({ ...c, owner: true })).toThrow();
     expect(() =>
       validateConfig({ ...c, accent: "url(javascript:1)" }),
@@ -64,23 +64,22 @@ describe("community configuration boundary", () => {
   });
 });
 describe("setup diagnostics", () => {
-  it("rejects secret browser keys even in preview or the unselected preset", () => {
+  it("rejects secret browser keys even in preview", () => {
     const report = diagnostics({
-      VITE_PLATFORM_PRESET: "convex-clerk",
       VITE_PLATFORM_MODE: "preview",
       VITE_SUPABASE_PUBLISHABLE_KEY: "sb_secret_not-a-real-key",
     });
     expect(report.state).toBe("invalid_configuration");
     expect(JSON.stringify(report)).not.toContain("not-a-real-key");
   });
-  it("does not require the other backend or provider keys for preview", () => {
+  it("does not require provider keys for preview and rejects removed presets", () => {
     expect(diagnostics({}).state).toBe("preview_ready");
     expect(
-      diagnostics({
-        VITE_PLATFORM_PRESET: "convex-clerk",
-        VITE_PLATFORM_MODE: "connected",
-      }).missing,
-    ).toEqual(["VITE_CONVEX_URL", "VITE_CLERK_PUBLISHABLE_KEY"]);
+      diagnostics({ VITE_PLATFORM_MODE: "connected" }).missing,
+    ).toEqual(["VITE_SUPABASE_URL", "VITE_SUPABASE_PUBLISHABLE_KEY"]);
+    expect(() =>
+      diagnostics({ VITE_PLATFORM_PRESET: "convex-clerk" }),
+    ).toThrow("supabase");
   });
   it("rejects privileged browser keys and reports URL failures without exposing values", () => {
     const bad = diagnostics({

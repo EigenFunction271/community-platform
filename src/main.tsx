@@ -6,7 +6,6 @@ import { App } from "./App.tsx";
 import "./style.css";
 import "./tools.css";
 
-const ConvexApp = lazy(() => import("./connected-convex.tsx"));
 const SupabaseApp = lazy(() => import("./connected-supabase.tsx"));
 const preset = import.meta.env.VITE_PLATFORM_PRESET ?? "supabase";
 const mode = import.meta.env.VITE_PLATFORM_MODE ?? "preview";
@@ -19,22 +18,20 @@ function Entry() {
   if (mode === "preview")
     return (
       <App
-        platform={previewPlatform(preset as Preset)}
-        initial={defaultConfig(preset as Preset)}
+        platform={previewPlatform()}
+        initial={defaultConfig()}
       />
     );
-  const missing =
-    preset === "supabase"
-      ? !import.meta.env.VITE_SUPABASE_URL ||
-        !import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
-      : !import.meta.env.VITE_CONVEX_URL ||
-        !import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
-  if (missing) return <SetupError />;
+  if (
+    !import.meta.env.VITE_SUPABASE_URL ||
+    !import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
+  )
+    return <SetupError />;
   return (
     <Suspense
       fallback={<main className="loading">Connecting to your community…</main>}
     >
-      {preset === "supabase" ? <SupabaseApp /> : <ConvexApp />}
+      <SupabaseApp />
     </Suspense>
   );
 }

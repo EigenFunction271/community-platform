@@ -17,17 +17,9 @@ writeFileSync(
   `update private.installation set bootstrap_hash = '${hash}' where singleton and owner_id is null;\n`,
   { mode: 0o600 },
 );
-writeFileSync(
-  ".setup/bootstrap-convex.env",
-  `COMMUNITY_BOOTSTRAP_HASH=${hash}\n`,
-  { mode: 0o600 },
-);
 console.log("Secret saved in .bootstrap-secret. It was not printed.");
 console.log(
   "Supabase: run the SQL in .setup/bootstrap-supabase.sql on the intended project.",
-);
-console.log(
-  "Convex: set the server environment value from .setup/bootstrap-convex.env.",
 );
 console.log(
   "After verified sign-in, enter the local secret in the owner setup form.",

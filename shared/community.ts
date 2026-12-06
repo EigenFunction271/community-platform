@@ -1,6 +1,6 @@
 import { eventTemplateIds, type EventTemplateId } from "./event-templates.ts";
 import { appearanceIds, type AppearanceId } from "./appearance.ts";
-export const presets = ["supabase", "convex-clerk"] as const;
+export const presets = ["supabase"] as const;
 export type Preset = (typeof presets)[number];
 export const moduleIds = [
   "profiles",
@@ -115,12 +115,12 @@ export const templates: Record<
     ],
   },
 };
-export function defaultConfig(preset: Preset = "supabase"): CommunityConfig {
+export function defaultConfig(): CommunityConfig {
   return {
     version: 1,
     appearance: "highlands",
     eventTemplates: [...eventTemplateIds],
-    preset,
+    preset: "supabase",
     template: "meetup-show-and-tell",
     name: "Our builder community",
     description:
@@ -138,10 +138,7 @@ function object(value: unknown): Record<string, unknown> {
     throw new Error("Expected a settings object.");
   return value as Record<string, unknown>;
 }
-export function validateConfig(
-  value: unknown,
-  preset?: Preset,
-): CommunityConfig {
+export function validateConfig(value: unknown): CommunityConfig {
   const c = object(value);
   const keys = [
     "version",
@@ -160,11 +157,7 @@ export function validateConfig(
   ];
   if (Object.keys(c).some((key) => !keys.includes(key)))
     throw new Error("Unknown settings field.");
-  if (
-    c.version !== 1 ||
-    !presets.includes(c.preset as Preset) ||
-    (preset && c.preset !== preset)
-  )
+  if (c.version !== 1 || !presets.includes(c.preset as Preset))
     throw new Error("The backend preset does not match this installation.");
   if (!Object.hasOwn(templates, c.template as string))
     throw new Error("Choose a supported template.");

@@ -27,7 +27,7 @@ describe('event template choices and existing installations', () => {
 
   it('keeps old settings and events valid without enabling new modules', () => {
     const { eventTemplates: _, ...legacy } = defaultConfig();
-    const validated = validateConfig(legacy, 'supabase');
+    const validated = validateConfig(legacy);
     expect(validated.eventTemplates).toBeUndefined();
     expect(validated.modules).toEqual(legacy.modules);
     expect(validateEvent(event()).plan).toBeUndefined();

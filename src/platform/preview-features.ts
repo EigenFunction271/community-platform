@@ -10,7 +10,6 @@ import {
   defaultConfig,
   requireModule,
   type CommunityConfig,
-  type Preset,
 } from "../../shared/community.ts";
 import {
   emptyFeatures,
@@ -32,7 +31,6 @@ type Stored = Omit<FeatureState, "registrations"> & {
   >;
 };
 export function previewFeatures(
-  preset: Preset,
   config: () => { config: CommunityConfig; revision: number } | null,
 ): Pick<
   Platform,
@@ -49,7 +47,7 @@ export function previewFeatures(
   | "moderateEventNote"
   | "removeEventNote"
 > {
-  const key = `community-platform.features.v1.${preset}`;
+  const key = `community-platform.features.v1.supabase`;
   const read = (): Stored =>
     JSON.parse(
       localStorage.getItem(key) ??
@@ -57,7 +55,7 @@ export function previewFeatures(
     );
   const write = (data: Stored) =>
     localStorage.setItem(key, JSON.stringify(data));
-  const current = () => config()?.config ?? defaultConfig(preset);
+  const current = () => config()?.config ?? defaultConfig();
   function requireExchange() {
     requireModule(current(), "profiles");
     requireModule(current(), "profile-exchange");
