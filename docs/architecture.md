@@ -4,7 +4,7 @@ Each fork is one independent community installation with its own backend, accoun
 
 ## Layout
 
-The repo is an npm workspace. `apps/web` is the Vite React app. Shared rules live in versioned packages that export TypeScript source through `package.json` `exports`, with no build step:
+The repo is an npm workspace. `apps/web` is a React Router framework-mode app built with Vite. Shared rules live in versioned packages that export TypeScript source through `package.json` `exports`, with no build step:
 
 - `@openforum/core` (`packages/core`): community config and validation, appearance, members and profiles, the portable profile format, validation helpers, and the module manifest type and registry. It also declares the Profiles, Community email, and Profile exchange modules. Core never imports a module package.
 - `@openforum/events` (`packages/events`): events, registrations, event templates and plans, and the Events and Linked sessions modules. The Luma importer is at `@openforum/events/adapters/luma`.
@@ -17,6 +17,23 @@ The repo is an npm workspace. `apps/web` is the Vite React app. Shared rules liv
 Each module is a `defineModule()` manifest: `id`, `title`, `description`, `dependsOn`, and an optional `stage` line for setup. `settings` lets a module own community config fields: `keys`, `defaults()`, and `validate()`. The Events module owns `eventTemplates` this way. `permissions`, `activityTypes`, and `badgeTypes` are placeholders for later roles, activity, and badges.
 
 `createRegistry()` takes manifests in display order. It rejects duplicate IDs, unknown dependencies, dependency cycles, and settings fields that clash with core or another module. `apps/web/src/modules.ts` assembles the registry and binds `defaultConfig`, `validateConfig`, and `toggleModule` to it. Module IDs and their order match the earlier hard-coded list, so stored settings stay valid. `registry.enabled(config)` lists a community's enabled modules.
+
+## Routes
+
+`apps/web/src/routes.ts` declares the routes. `react-router.config.ts` keeps server rendering on and uses `src` as the app directory.
+
+| URL                     | Route module         | Screen                                                  |
+| ----------------------- | -------------------- | ------------------------------------------------------- |
+| `/`                     | `routes/home.tsx`    | Community home. A new owner with no saved settings goes to `/setup`. |
+| `/setup`                | `routes/setup.tsx`   | Site setup wizard (owner)                               |
+| `/members`              | `routes/members.tsx` | Member directory                                        |
+| `/profile`              | `routes/profile.tsx` | My profile and profile exchange                         |
+| `/membership`           | `routes/membership.tsx` | Membership review (owner)                            |
+| `/events`               | `routes/events.tsx`  | Events list, event editing, and Luma import             |
+| `/events/:eventId`      | `routes/event.tsx`   | The event's space, nested under the events list         |
+| `/.well-known/did.json` | `routes/did.ts`      | Server resource route. Returns 404 until phase 3 adds `did:web`. |
+
+`routes/community.tsx` is the layout for every page. Its `clientLoader` picks the preview or Supabase platform once per page load, so the community UI renders in the browser; the server sends the HTML shell and a loading state. `App.tsx` holds the shared layout state and passes it to route modules with `useCommunity()` (outlet context). Leaving a page with an unsaved event entry is blocked with `useBlocker`. Platform calls still run in the browser. Moving reads and writes into server loaders and actions is later work.
 
 ## Platform contract
 

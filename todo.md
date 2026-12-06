@@ -1,7 +1,7 @@
 # OpenForum todo
 
 Plan: https://claude.ai/artifact/JpvMKVw6ekXqCVnvYk44zc
-Branch for the current work: `refactor/packages` (local, not pushed)
+Branches for the current work: `refactor/packages`, then `migrate/react-router` on top (local, not pushed)
 
 Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 
@@ -38,7 +38,7 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 
 Gate: Malaysian.AI runs a real event on it.
 
-- [ ] Move `apps/web` to React Router 7 framework mode (server routes, loaders, actions)
+- [x] Move `apps/web` to React Router 7 framework mode (server routes, loaders, actions). Uses v8.5.3, the current stable; loaders and actions still to adopt
 - [ ] Three surfaces with their own layouts: public site, member app, admin console
 - [ ] Real routes: one URL per event, with space, attendees and import as tabs
 - [ ] Design system: shadcn/ui-style components on Tailwind, owned in the repo

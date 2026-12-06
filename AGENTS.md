@@ -3,7 +3,7 @@
 Start with `README.md` and `docs/quickstart/agent.md`.
 
 - Supabase is the only backend. The browser preview mode needs no provider.
-- Layout: `apps/web` is the app. `packages/core`, `packages/events` and `packages/event-spaces` are versioned `@openforum/*` packages that export TypeScript source. See `docs/architecture.md`.
+- Layout: `apps/web` is the React Router framework-mode app (routes in `apps/web/src/routes.ts`). `packages/core`, `packages/events` and `packages/event-spaces` are versioned `@openforum/*` packages that export TypeScript source. See `docs/architecture.md`.
 - A module is a `defineModule()` manifest in its package. Register it in `apps/web/src/modules.ts`, in display order. Keep existing module IDs stable.
 - Packages import each other by package name, never by relative path. Core must not import a module package.
 - Preserve user changes. Inspect Git status before editing.

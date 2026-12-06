@@ -31,7 +31,7 @@ npm workspaces hold the app and the versioned packages:
 
 | Path                      | Package                   | Contents                                                                                            |
 | ------------------------- | ------------------------- | --------------------------------------------------------------------------------------------------- |
-| `apps/web`                | `@openforum/web` (private) | Vite React app, Supabase and preview platform clients, browser tests                               |
+| `apps/web`                | `@openforum/web` (private) | React Router (framework mode) app on Vite, Supabase and preview platform clients, browser tests    |
 | `packages/core`           | `@openforum/core`         | Community config, appearance, members and profiles, portable profile format, module manifest type  |
 | `packages/events`         | `@openforum/events`       | Events, registrations, event templates, linked sessions, Luma importer (`@openforum/events/adapters/luma`) |
 | `packages/event-spaces`   | `@openforum/event-spaces` | Project, reading, and feedback entries                                                              |
