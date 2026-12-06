@@ -3,6 +3,13 @@ test("configures a community, preserves the draft, and saves a local preview", a
   page,
 }) => {
   await page.goto("/");
+  await page
+    .getByRole("button", { name: "Use Volcanic coast style", exact: true })
+    .click();
+  await expect(page.locator(".live-panel .community-cover")).toHaveAttribute(
+    "src",
+    "/images/volcanic-coast.webp",
+  );
   await expect(
     page.getByRole("button", { name: /Meetup and Show & Tell/ }),
   ).toHaveAttribute("aria-pressed", "true");
@@ -23,6 +30,9 @@ test("configures a community, preserves the draft, and saves a local preview", a
   await page.getByRole("button", { name: "Save draft", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Draft saved");
   await page.reload();
+  await expect(
+    page.getByRole("button", { name: "Use Volcanic coast style", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: /Review and launch/ }).click();
   await expect(
     page.getByRole("definition").filter({ hasText: "Penang Builders" }),
@@ -33,6 +43,10 @@ test("configures a community, preserves the draft, and saves a local preview", a
   await expect(
     page.getByRole("heading", { name: "Penang Builders" }),
   ).toBeVisible();
+  await expect(page.locator(".community-cover")).toHaveAttribute(
+    "src",
+    "/images/volcanic-coast.webp",
+  );
 });
 test("mobile wizard has no horizontal overflow", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

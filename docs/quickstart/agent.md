@@ -14,7 +14,7 @@ The goal is a working local community site, followed by an explicitly selected b
 6. Run `npm run doctor -- --json`.
 7. Run `npm run check` and `npm test`.
 8. Run `npm run dev` and open its local address.
-9. Choose a template, edit the name, save a draft, and reload.
+9. Choose a visual style and a community structure. Edit the name, save a draft, and reload. Confirm that the selected style and image remain.
 10. Save a local preview. Confirm that the interface says no site was deployed.
 
 Expected diagnostics include `state: "preview_ready"`, `preset: "supabase"`, and `liveConnectionVerified: false`.

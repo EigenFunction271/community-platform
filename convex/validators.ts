@@ -1,6 +1,16 @@
 import { v } from "convex/values";
 export const configValidator = v.object({
   version: v.literal(1),
+  appearance: v.optional(
+    v.union(
+      v.literal("highlands"),
+      v.literal("volcanic-coast"),
+      v.literal("rainforest"),
+      v.literal("studio"),
+      v.literal("after-hours"),
+      v.literal("field-notes"),
+    ),
+  ),
   eventTemplates: v.optional(
     v.array(
       v.union(

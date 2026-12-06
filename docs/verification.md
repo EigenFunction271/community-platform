@@ -41,3 +41,15 @@ The community-platform implementation now includes six event templates, setup ch
 - Final Convex schema and functions compiled and deployed to the anonymous local backend on port 3210. No hosted Convex deployment or actual Clerk session was verified.
 
 The additive migration was applied only to the isolated local Supabase test stack. No hosted community database, AISEA deployment, Malaysian.AI deployment, or source export PR was changed. Hosted sign-in, live Luma reads, backup and restore, and additional organizer roles remain unverified or future work.
+
+## Visual styles and public source release, 2026-12-06
+
+The wizard now separates six visual styles from community structure. Three generated landscape covers and three studio covers ship locally as optimized WebP assets. The live preview and community home use the saved style. Existing settings without a style remain valid. Community tools use the same lighter layout. The owner event editor collapses after a successful save and can be reopened from its summary.
+
+- All 66 unit tests, five preview browser tests, TypeScript, and production build passed. Browser checks cover style persistence after reload, the corresponding community cover, event-editor collapse, linked sessions, saved entries, and mobile overflow. Desktop and mobile screenshots were inspected.
+- Temporary Postgres checks passed for all migrations, including optional style validation, arbitrary-URL rejection, owner saves, and separate draft and published styles.
+- Actual isolated local Supabase sign-in and community workflows passed. The owner selected Rainforest, published settings, reloaded, and retained that style. The existing member, event, project, reading, feedback, attendance, CSV, and portable-profile flows also passed. The style migration was applied only to this local test stack on ports 55321 and 55322.
+- The updated Convex validator compiled and deployed to the anonymous local backend on port 3210. Convex tests verify that the private After hours draft does not replace the published Highlands style. Actual Clerk sign-in remains unverified.
+- Before publication, the four existing commits and 104 historical paths were scanned for private local files and credential patterns. No matches were found. The repository had no issue or Actions run history at that check. Local environment files, test account state, and database data remain ignored.
+
+The owner selected the MIT license. This release publishes source and bundled assets. It does not deploy a community, move hosted data, or claim production readiness. Generated landscapes depict fictional scenes. Prompt provenance is in `image-provenance.md`.

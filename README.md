@@ -4,6 +4,8 @@ A starter that each community lead can fork and run as an independent site. Each
 
 The current build includes owner settings, member profiles, admission, event templates, saved event spaces, selected-field profile snapshots, and reviewed Luma imports for both backends. It is an early development release.
 
+![Community setup with six generated cover styles](docs/images/setup-desktop.webp)
+
 ## Try the wizard
 
 Use Node 24 or later.
@@ -29,6 +31,7 @@ Both presets use the same wizard, validation, templates, and UI. Only the select
 ## Included
 
 - Two community setup templates: Meetup and Show & Tell, and Build group.
+- Six selectable visual styles with generated landscape and studio covers, a live preview, and saved appearance settings. See [visual styles](docs/visual-styles.md).
 - Five wizard steps with a live site preview.
 - Community name, description, date language, time zone, colour, membership preference, and editable profile questions.
 - Module choices with dependency checks.
@@ -83,4 +86,4 @@ Browser checks use Playwright. Install its Chromium browser with `npx playwright
 
 See [architecture](docs/architecture.md), [roadmap](docs/roadmap.md), and [deployment](docs/deployment.md).
 
-No distribution license has been selected yet. Keep this repository private until the publishing owner and license are set. The code in this foundation was written for this repo. No private member data or branded assets were copied from the reference products.
+The code and bundled assets are available under the [MIT license](LICENSE). Fork the repo and run your own community installation. The generated covers are included locally and need no image-service account. No private member data or branded assets were copied from the reference products.

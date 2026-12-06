@@ -5,6 +5,8 @@ async function event(
   template: string,
   link?: string,
 ) {
+  if (!(await page.getByLabel("Event title", { exact: true }).isVisible()))
+    await page.locator(".event-composer > summary").click();
   await page.getByLabel("Event title", { exact: true }).fill(title);
   await page
     .getByLabel("Event template", { exact: true })
@@ -31,6 +33,7 @@ async function event(
     .check();
   await page.getByRole("button", { name: "Save event", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Event saved");
+  await expect(page.getByLabel("Event title", { exact: true })).not.toBeVisible();
 }
 function card(page: Page, title: string) {
   return page

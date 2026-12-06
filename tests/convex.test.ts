@@ -81,7 +81,11 @@ describe("Convex settings and owner boundary", () => {
       }),
     ).rejects.toThrow("changed");
     await owner.mutation(api.community.save, {
-      config: { ...config, name: "Private next draft" },
+      config: {
+        ...config,
+        name: "Private next draft",
+        appearance: "after-hours",
+      },
       revision: 2,
       publish: false,
     });
@@ -90,6 +94,12 @@ describe("Convex settings and owner boundary", () => {
     );
     expect((await owner.query(api.community.load, {}))?.config.name).toBe(
       "Private next draft",
+    );
+    expect((await owner.query(api.community.load, {}))?.config.appearance).toBe(
+      "after-hours",
+    );
+    expect((await t.query(api.community.load, {}))?.config.appearance).toBe(
+      "highlands",
     );
     await expect(
       owner.mutation(api.community.save, {

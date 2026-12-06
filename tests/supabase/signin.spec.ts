@@ -149,6 +149,10 @@ test("Supabase email sign-in, owner setup, profiles, events, and reviewed Luma C
       .click();
   }
   await page.getByRole("button", { name: "Site setup", exact: true }).click();
+  await page.getByRole("button", { name: /Starting template/ }).click();
+  await page
+    .getByRole("button", { name: "Use Rainforest style", exact: true })
+    .click();
   await page.getByRole("button", { name: /Choose modules/ }).click();
   await page
     .getByRole("switch", { name: "Profile exchange", exact: true })
@@ -166,6 +170,11 @@ test("Supabase email sign-in, owner setup, profiles, events, and reviewed Luma C
     .getByRole("button", { name: "Publish community settings", exact: true })
     .click();
   await expect(page.getByRole("status")).toContainText("published");
+  await page.reload();
+  await page.getByRole("button", { name: "Site setup", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Use Rainforest style", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
   await edgeProbe(page, request, 400, "Set the server Luma key");
   await page.getByRole("button", { name: "My profile", exact: true }).click();
   await page
@@ -187,6 +196,8 @@ test("Supabase email sign-in, owner setup, profiles, events, and reviewed Luma C
   const title = `Test event ${Date.now()}`;
   const hiddenSessionTitle = `Member follow-up ${Date.now()}`;
   const lumaSourceId = `evt-test-${Date.now()}`;
+  if (!(await page.getByLabel("Event title", { exact: true }).isVisible()))
+    await page.locator(".event-composer > summary").click();
   await page.getByLabel("Event title", { exact: true }).fill(title);
   await page
     .getByLabel("Event template", { exact: true })
@@ -199,6 +210,8 @@ test("Supabase email sign-in, owner setup, profiles, events, and reviewed Luma C
   await page.getByLabel("Publish this event to the selected audience").check();
   await page.getByRole("button", { name: "Save event", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Event saved");
+  if (!(await page.getByLabel("Event title", { exact: true }).isVisible()))
+    await page.locator(".event-composer > summary").click();
   await page
     .getByLabel("Event title", { exact: true })
     .fill(hiddenSessionTitle);

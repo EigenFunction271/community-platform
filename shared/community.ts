@@ -1,4 +1,5 @@
 import { eventTemplateIds, type EventTemplateId } from "./event-templates.ts";
+import { appearanceIds, type AppearanceId } from "./appearance.ts";
 export const presets = ["supabase", "convex-clerk"] as const;
 export type Preset = (typeof presets)[number];
 export const moduleIds = [
@@ -14,6 +15,7 @@ export const moduleIds = [
 export type ModuleId = (typeof moduleIds)[number];
 export type CommunityConfig = {
   version: 1;
+  appearance?: AppearanceId;
   eventTemplates?: EventTemplateId[];
   preset: Preset;
   template: "meetup-show-and-tell" | "build-group";
@@ -116,6 +118,7 @@ export const templates: Record<
 export function defaultConfig(preset: Preset = "supabase"): CommunityConfig {
   return {
     version: 1,
+    appearance: "highlands",
     eventTemplates: [...eventTemplateIds],
     preset,
     template: "meetup-show-and-tell",
@@ -153,6 +156,7 @@ export function validateConfig(
     "profileQuestions",
     "modules",
     "eventTemplates",
+    "appearance",
   ];
   if (Object.keys(c).some((key) => !keys.includes(key)))
     throw new Error("Unknown settings field.");
@@ -164,6 +168,11 @@ export function validateConfig(
     throw new Error("The backend preset does not match this installation.");
   if (!Object.hasOwn(templates, c.template as string))
     throw new Error("Choose a supported template.");
+  if (
+    c.appearance !== undefined &&
+    !appearanceIds.includes(c.appearance as AppearanceId)
+  )
+    throw new Error("Choose a supported visual style.");
   for (const [key, max] of [
     ["name", 80],
     ["description", 1000],

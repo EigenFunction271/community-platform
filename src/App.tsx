@@ -1,4 +1,5 @@
 import { eventTemplateIds, eventTemplates } from "../shared/event-templates.ts";
+import { appearanceIds, appearances } from "../shared/appearance.ts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   defaultConfig,
@@ -482,7 +483,7 @@ export function App({
               <h2 ref={heading} tabIndex={-1}>
                 {
                   [
-                    "Start with a familiar shape.",
+                    "Choose your community's look.",
                     "Tell us about your community.",
                     "Choose what belongs here.",
                     "Bring your history with you.",
@@ -493,7 +494,7 @@ export function App({
               <p className="lead">
                 {
                   [
-                    "Pick a starting point. You can change its questions, pages, and modules.",
+                    "Choose a look. Then choose how your community comes together.",
                     "These details appear on your site. Set the rules that fit your members.",
                     "Modules shape the site. Your settings stay in place when a module is off.",
                     "Your community can launch without an external connection.",
@@ -502,52 +503,79 @@ export function App({
                 }
               </p>
               {step === 0 && (
-                <div className="template-grid">
-                  {Object.entries(templates).map(([id, template]) => (
-                    <button
-                      key={id}
-                      className={`template-card ${config.template === id ? "selected" : ""}`}
-                      aria-pressed={config.template === id}
-                      onClick={() =>
-                        edit(
-                          selectTemplate(
-                            config,
-                            id as CommunityConfig["template"],
-                          ),
-                        )
-                      }
-                    >
-                      <div
-                        className={`template-art ${id === "build-group" ? "build-art" : ""}`}
-                        aria-hidden="true"
+                <div className="starting-choices">
+                  <div
+                    className="appearance-grid"
+                    role="group"
+                    aria-label="Visual style"
+                  >
+                    {appearanceIds.map((id) => (
+                      <button
+                        key={id}
+                        className={`appearance-card ${(config.appearance ?? "studio") === id ? "selected" : ""}`}
+                        aria-pressed={(config.appearance ?? "studio") === id}
+                        aria-label={`Use ${appearances[id].title} style`}
+                        onClick={() =>
+                          edit({
+                            ...config,
+                            appearance: id,
+                            accent: appearances[id].accent,
+                          })
+                        }
                       >
-                        <span className="art-line" />
-                        <span className="art-line short" />
-                        <div className="art-cards">
-                          <i />
-                          <i />
-                          <i />
+                        <img
+                          src={appearances[id].image}
+                          alt=""
+                          width="960"
+                          height="540"
+                        />
+                        <span className="appearance-copy">
+                          <strong>{appearances[id].title}</strong>
+                          <span className="radio-dot" aria-hidden="true" />
+                        </span>
+                        <small>{appearances[id].description}</small>
+                      </button>
+                    ))}
+                  </div>
+                  <div className="choice-heading">
+                    <h3>A starting structure</h3>
+                    <p>You can change these modules later.</p>
+                  </div>
+                  <div className="template-grid">
+                    {Object.entries(templates).map(([id, template]) => (
+                      <button
+                        key={id}
+                        className={`template-card ${config.template === id ? "selected" : ""}`}
+                        aria-pressed={config.template === id}
+                        onClick={() =>
+                          edit(
+                            selectTemplate(
+                              config,
+                              id as CommunityConfig["template"],
+                            ),
+                          )
+                        }
+                      >
+                        <div className="template-copy">
+                          <div className="card-top">
+                            <span className="eyebrow">
+                              {id === "build-group"
+                                ? "Build together"
+                                : "Meet and share"}
+                            </span>
+                            <span className="radio-dot" />
+                          </div>
+                          <h3>{template.title}</h3>
+                          <p>{template.description}</p>
+                          <div className="tag-row">
+                            {template.modules.map((m) => (
+                              <span key={m}>{modules[m].title}</span>
+                            ))}
+                          </div>
                         </div>
-                      </div>
-                      <div className="template-copy">
-                        <div className="card-top">
-                          <span className="eyebrow">
-                            {id === "build-group"
-                              ? "Build together"
-                              : "Meet and share"}
-                          </span>
-                          <span className="radio-dot" />
-                        </div>
-                        <h3>{template.title}</h3>
-                        <p>{template.description}</p>
-                        <div className="tag-row">
-                          {template.modules.map((m) => (
-                            <span key={m}>{modules[m].title}</span>
-                          ))}
-                        </div>
-                      </div>
-                    </button>
-                  ))}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
               {step === 1 && (
@@ -796,6 +824,12 @@ export function App({
                       </dd>
                     </div>
                     <div>
+                      <dt>Visual style</dt>
+                      <dd>
+                        {appearances[config.appearance ?? "studio"].title}
+                      </dd>
+                    </div>
+                    <div>
                       <dt>External connections</dt>
                       <dd>None</dd>
                     </div>
@@ -919,11 +953,21 @@ function SitePreview({
       </main>
     );
   return (
-    <div className={`site-home ${compact ? "compact" : ""}`}>
+    <div
+      className={`site-home ${compact ? "compact" : ""}`}
+      data-appearance={config.appearance ?? "studio"}
+    >
       <nav className="site-nav">
         <strong>{config.name}</strong>
         <span>Community home</span>
       </nav>
+      <img
+        className="community-cover"
+        src={appearances[config.appearance ?? "studio"].image}
+        alt=""
+        width="960"
+        height="540"
+      />
       <div className="site-hero">
         <span className="eyebrow">A place to build, together</span>
         <h1>{config.name}</h1>

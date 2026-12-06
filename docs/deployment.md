@@ -14,4 +14,4 @@ Do not use preview mode for a real community. It has browser-only storage and no
 
 Do not run this against the existing AISEA or Malaysian.AI deployments. The new app needs its own empty targets. No live source data is required to test setup.
 
-Before public release, add a distribution license, a security reporting route, restore instructions, and complete member admission and privacy checks. An exported settings JSON file is not a database backup.
+The source repository uses the MIT license. Before accepting real member data, establish a security reporting route for your installation, write and test backup and restore procedures, and complete hosted admission and privacy checks. An exported settings JSON file is not a database backup.

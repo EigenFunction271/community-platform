@@ -4,22 +4,22 @@
   align-items: center;
   flex-wrap: wrap;
   padding: 10px 4%;
-  background: #f4f6ed;
-  border-bottom: 1px solid #c7d2bc;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e6e7;
 }
 .community-nav button,
 .community-tools button:not(.button) {
-  background: #fffef9;
-  border: 1px solid #a9b99d;
+  background: #ffffff;
+  border: 1px solid #d6deda;
   color: #2b5037;
-  border-radius: 4px;
+  border-radius: 8px;
   padding: 8px 12px;
   font-size: 12px;
   min-height: 38px;
 }
 .community-nav button:hover,
 .community-tools button:not(.button):hover {
-  background: #e7eddd;
+  background: #edf4f0;
 }
 .community-tools {
   max-width: 1140px;
@@ -37,9 +37,9 @@
 }
 .tool-panel {
   padding: 24px;
-  background: #fffef9;
-  border: 1px solid #b1c0a4;
-  border-radius: 7px;
+  background: #ffffff;
+  border: 1px solid #dce3df;
+  border-radius: 14px;
   margin: 22px 0;
 }
 .tool-panel h2 {
@@ -76,8 +76,8 @@
   margin: 8px 0;
 }
 .tool-panel fieldset {
-  border: 1px solid #b1c0a4;
-  border-radius: 4px;
+  border: 1px solid #dce3df;
+  border-radius: 8px;
   padding: 18px;
 }
 .tool-panel legend {
@@ -119,7 +119,7 @@
 .table-wrap td,
 .table-wrap th {
   padding: 14px 12px;
-  border-bottom: 1px solid #c4d0b8;
+  border-bottom: 1px solid #e2e6e7;
   vertical-align: top;
   overflow-wrap: anywhere;
 }
@@ -131,16 +131,16 @@
   margin-top: 7px;
 }
 .table-wrap th {
-  background: #eaf0e1;
+  background: #f1f4f3;
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.7px;
 }
 .import-preview {
-  border: 1px solid #91ab7d;
-  background: #eff4e7;
+  border: 1px solid #bbd2c4;
+  background: #f0f6f2;
   padding: 20px;
-  border-radius: 5px;
+  border-radius: 10px;
 }
 .import-preview ul {
   font-size: 12px;
@@ -180,7 +180,7 @@
 }
 .portable-panel details {
   margin: 20px 0;
-  border-top: 1px solid #c4d0b8;
+  border-top: 1px solid #e2e6e7;
   padding-top: 18px;
 }
 .portable-panel summary {
@@ -209,8 +209,8 @@
   line-height: 1.6;
   max-height: 360px;
   overflow: auto;
-  border: 1px solid #c4d0b8;
-  background: #fffef9;
+  border: 1px solid #e2e6e7;
+  background: #ffffff;
   padding: 14px;
   margin: 16px 0;
 }
@@ -225,9 +225,9 @@
 .event-plan {
   display: grid;
   gap: 16px;
-  border: 1px solid #b1c0a4;
+  border: 1px solid #dce3df;
   padding: 18px;
-  border-radius: 5px;
+  border-radius: 10px;
   min-width: 0;
 }
 .event-plan legend {
@@ -252,8 +252,8 @@
   min-width: 0;
 }
 .event-template-options {
-  border: 1px solid #b1c0a4;
-  border-radius: 5px;
+  border: 1px solid #dce3df;
+  border-radius: 10px;
   padding: 18px;
   min-width: 0;
 }
@@ -298,19 +298,19 @@
 .entry-view select {
   width: 100%;
   padding: 10px;
-  border: 1px solid #b1c0a4;
-  background: #fffef9;
-  border-radius: 4px;
+  border: 1px solid #dce3df;
+  background: #ffffff;
+  border-radius: 8px;
 }
 .event-entry {
   padding: 20px 0;
-  border-bottom: 1px solid #c4d0b8;
+  border-bottom: 1px solid #e2e6e7;
 }
 .event-entry .entry-author {
   font-size: 11px;
 }
 .event-entry-form {
-  border-top: 1px solid #c4d0b8;
+  border-top: 1px solid #e2e6e7;
   margin-top: 25px;
   padding-top: 20px;
 }
@@ -318,12 +318,12 @@
   margin-top: 0;
 }
 .related-sessions {
-  border: 1px solid #c4d0b8;
+  border: 1px solid #e2e6e7;
   padding: 16px;
   margin: 18px 0;
 }
 .event-workspace [aria-pressed="true"] {
-  background: #e4eddc !important;
+  background: #e8f2ec !important;
   border-color: #17614a !important;
 }
 @media (max-width: 700px) {
@@ -343,4 +343,58 @@
   .event-workspace .tool-actions {
     gap: 7px;
   }
+}
+
+.module-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+.module-option strong,
+.module-option small {
+  display: block;
+}
+.module-option strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+.module-option small {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.module-option input {
+  accent-color: var(--green);
+  flex-shrink: 0;
+}
+.community-nav button {
+  border: 0;
+  background: transparent;
+  color: #5c6a62;
+  min-height: 36px;
+}
+.community-nav button:hover {
+  background: #edf4f0;
+  color: #17614a;
+}
+.event-composer {
+  margin: 24px 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: white;
+}
+.event-composer > summary {
+  cursor: pointer;
+  padding: 18px 24px;
+  font-weight: 600;
+  font-size: 15px;
+}
+.event-composer > .tool-panel {
+  border: 0;
+  margin: 0;
+  padding-top: 8px;
 }

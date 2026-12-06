@@ -37,4 +37,4 @@ Preserve source IDs and distinguish registration, check-in, and confirmed contri
 
 Creating an event entry does not confirm attendance or create contribution credit. Linked sessions are explicit event links. A global program entity and automatic cross-community programs are not part of the current implementation.
 
-Publishing the repo also needs a name, repository owner, and distribution license. No public release is made by this implementation step.
+The repository is released under the MIT license. Each fork needs its own provider projects and deployment checks before accepting real members.

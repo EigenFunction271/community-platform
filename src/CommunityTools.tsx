@@ -33,6 +33,7 @@ export function CommunityTools({
 }) {
   const [loading, setLoading] = useState(true);
   const [workspaceId, setWorkspaceId] = useState<string | null>(null);
+  const [eventFormOpen, setEventFormOpen] = useState<boolean | null>(null);
   const [workspaceDirty, setWorkspaceDirty] = useState(false),
     [workspaceRefresh, setWorkspaceRefresh] = useState(0);
   const updateWorkspaceDirty = useCallback(
@@ -551,171 +552,186 @@ export function CommunityTools({
           ) : (
             <>
               {owner && (
-                <form
-                  className="tool-panel fields"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    void work(async () => {
-                      await platform.command({ type: "event", event });
-                      setEvent(emptyEvent());
-                    }, "Event saved.");
-                  }}
+                <details
+                  className="event-composer"
+                  open={
+                    !!event.id || (eventFormOpen ?? data.events.length === 0)
+                  }
+                  onToggle={(e) => setEventFormOpen(e.currentTarget.open)}
                 >
-                  <h2>{event.id ? "Edit event" : "Create an event"}</h2>
-                  <EventPlanFields
-                    event={event}
-                    config={config}
-                    events={data.events}
-                    onChange={setEvent}
-                    busy={busy}
-                  />
-                  <label>
-                    Event title
-                    <input
-                      required
-                      maxLength={160}
-                      value={event.title}
-                      onChange={(e) =>
-                        setEvent({ ...event, title: e.target.value })
-                      }
+                  <summary>
+                    {event.id ? "Edit event" : "Create an event"}
+                  </summary>
+                  <form
+                    className="tool-panel fields"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void work(async () => {
+                        await platform.command({ type: "event", event });
+                        setEvent(emptyEvent());
+                        setEventFormOpen(false);
+                      }, "Event saved.");
+                    }}
+                  >
+                    <h2>{event.id ? "Edit event" : "Create an event"}</h2>
+                    <EventPlanFields
+                      event={event}
+                      config={config}
+                      events={data.events}
+                      onChange={setEvent}
+                      busy={busy}
                     />
-                  </label>
-                  <label>
-                    Description
-                    <textarea
-                      maxLength={4000}
-                      value={event.description}
-                      onChange={(e) =>
-                        setEvent({ ...event, description: e.target.value })
-                      }
-                    />
-                  </label>
-                  <div className="field-row">
                     <label>
-                      Start, UTC
+                      Event title
                       <input
                         required
-                        type="datetime-local"
-                        value={event.startsAt.slice(0, 16)}
+                        maxLength={160}
+                        value={event.title}
                         onChange={(e) =>
-                          setEvent({
-                            ...event,
-                            startsAt: e.target.value
-                              ? e.target.value + ":00Z"
-                              : "",
-                          })
+                          setEvent({ ...event, title: e.target.value })
                         }
                       />
                     </label>
                     <label>
-                      End, UTC
+                      Description
+                      <textarea
+                        maxLength={4000}
+                        value={event.description}
+                        onChange={(e) =>
+                          setEvent({ ...event, description: e.target.value })
+                        }
+                      />
+                    </label>
+                    <div className="field-row">
+                      <label>
+                        Start, UTC
+                        <input
+                          required
+                          type="datetime-local"
+                          value={event.startsAt.slice(0, 16)}
+                          onChange={(e) =>
+                            setEvent({
+                              ...event,
+                              startsAt: e.target.value
+                                ? e.target.value + ":00Z"
+                                : "",
+                            })
+                          }
+                        />
+                      </label>
+                      <label>
+                        End, UTC
+                        <input
+                          required
+                          type="datetime-local"
+                          value={event.endsAt.slice(0, 16)}
+                          onChange={(e) =>
+                            setEvent({
+                              ...event,
+                              endsAt: e.target.value
+                                ? e.target.value + ":00Z"
+                                : "",
+                            })
+                          }
+                        />
+                      </label>
+                    </div>
+                    <div className="field-row">
+                      <label>
+                        Display time zone
+                        <input
+                          value={event.timezone}
+                          onChange={(e) =>
+                            setEvent({ ...event, timezone: e.target.value })
+                          }
+                        />
+                      </label>
+                      <label>
+                        Location
+                        <input
+                          maxLength={500}
+                          value={event.location}
+                          onChange={(e) =>
+                            setEvent({ ...event, location: e.target.value })
+                          }
+                        />
+                      </label>
+                    </div>
+                    <label>
+                      Event registration URL
                       <input
-                        required
-                        type="datetime-local"
-                        value={event.endsAt.slice(0, 16)}
+                        type="url"
+                        value={event.registrationUrl}
                         onChange={(e) =>
                           setEvent({
                             ...event,
-                            endsAt: e.target.value
-                              ? e.target.value + ":00Z"
-                              : "",
+                            registrationUrl: e.target.value,
                           })
                         }
                       />
+                      <span className="field-hint">
+                        Use the public Luma event link when importing a CSV.
+                      </span>
                     </label>
-                  </div>
-                  <div className="field-row">
-                    <label>
-                      Display time zone
+                    <div className="field-row">
+                      <label>
+                        Audience
+                        <select
+                          aria-label="Audience"
+                          value={event.visibility}
+                          onChange={(e) =>
+                            setEvent({
+                              ...event,
+                              visibility: e.target
+                                .value as EventInput["visibility"],
+                            })
+                          }
+                        >
+                          <option value="public">Public</option>
+                          <option value="members">Members only</option>
+                        </select>
+                      </label>
+                      <label>
+                        State
+                        <select
+                          value={event.lifecycle}
+                          onChange={(e) =>
+                            setEvent({
+                              ...event,
+                              lifecycle: e.target
+                                .value as EventInput["lifecycle"],
+                            })
+                          }
+                        >
+                          <option value="scheduled">Scheduled</option>
+                          <option value="cancelled">Cancelled</option>
+                        </select>
+                      </label>
+                    </div>
+                    <label className="check-label">
                       <input
-                        value={event.timezone}
+                        type="checkbox"
+                        checked={event.published}
                         onChange={(e) =>
-                          setEvent({ ...event, timezone: e.target.value })
+                          setEvent({ ...event, published: e.target.checked })
                         }
                       />
+                      Publish this event to the selected audience
                     </label>
-                    <label>
-                      Location
-                      <input
-                        maxLength={500}
-                        value={event.location}
-                        onChange={(e) =>
-                          setEvent({ ...event, location: e.target.value })
-                        }
-                      />
-                    </label>
-                  </div>
-                  <label>
-                    Event registration URL
-                    <input
-                      type="url"
-                      value={event.registrationUrl}
-                      onChange={(e) =>
-                        setEvent({ ...event, registrationUrl: e.target.value })
-                      }
-                    />
-                    <span className="field-hint">
-                      Use the public Luma event link when importing a CSV.
-                    </span>
-                  </label>
-                  <div className="field-row">
-                    <label>
-                      Audience
-                      <select
-                        aria-label="Audience"
-                        value={event.visibility}
-                        onChange={(e) =>
-                          setEvent({
-                            ...event,
-                            visibility: e.target
-                              .value as EventInput["visibility"],
-                          })
-                        }
-                      >
-                        <option value="public">Public</option>
-                        <option value="members">Members only</option>
-                      </select>
-                    </label>
-                    <label>
-                      State
-                      <select
-                        value={event.lifecycle}
-                        onChange={(e) =>
-                          setEvent({
-                            ...event,
-                            lifecycle: e.target
-                              .value as EventInput["lifecycle"],
-                          })
-                        }
-                      >
-                        <option value="scheduled">Scheduled</option>
-                        <option value="cancelled">Cancelled</option>
-                      </select>
-                    </label>
-                  </div>
-                  <label className="check-label">
-                    <input
-                      type="checkbox"
-                      checked={event.published}
-                      onChange={(e) =>
-                        setEvent({ ...event, published: e.target.checked })
-                      }
-                    />
-                    Publish this event to the selected audience
-                  </label>
-                  <button className="button" disabled={busy}>
-                    Save event
-                  </button>
-                  {event.id && (
-                    <button
-                      type="button"
-                      className="text-button"
-                      onClick={() => setEvent(emptyEvent())}
-                    >
-                      Create a different event
+                    <button className="button" disabled={busy}>
+                      Save event
                     </button>
-                  )}
-                </form>
+                    {event.id && (
+                      <button
+                        type="button"
+                        className="text-button"
+                        onClick={() => setEvent(emptyEvent())}
+                      >
+                        Create a different event
+                      </button>
+                    )}
+                  </form>
+                </details>
               )}
               <div className="directory-grid">
                 {data.events.map((e) => (
