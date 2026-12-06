@@ -1,0 +1,19 @@
+import {
+  index,
+  layout,
+  route,
+  type RouteConfig,
+} from "@react-router/dev/routes";
+
+export default [
+  layout("routes/community.tsx", [
+    index("routes/home.tsx"),
+    route("setup", "routes/setup.tsx"),
+    route("members", "routes/members.tsx"),
+    route("profile", "routes/profile.tsx"),
+    route("membership", "routes/membership.tsx"),
+    route("events", "routes/events.tsx", [
+      route(":eventId", "routes/event.tsx"),
+    ]),
+  ]),
+] satisfies RouteConfig;

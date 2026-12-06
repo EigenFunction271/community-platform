@@ -151,7 +151,7 @@ test("Supabase email sign-in, owner setup, profiles, events, and reviewed Luma C
       .getByRole("button", { name: "Set up owner access", exact: true })
       .click();
   }
-  await page.getByRole("button", { name: "Site setup", exact: true }).click();
+  await page.getByRole("link", { name: "Site setup", exact: true }).click();
   await page.getByRole("button", { name: /Starting template/ }).click();
   await page
     .getByRole("button", { name: "Use Rainforest style", exact: true })
@@ -174,12 +174,12 @@ test("Supabase email sign-in, owner setup, profiles, events, and reviewed Luma C
     .click();
   await expect(page.getByRole("status")).toContainText("published");
   await page.reload();
-  await page.getByRole("button", { name: "Site setup", exact: true }).click();
+  await page.getByRole("link", { name: "Site setup", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Use Rainforest style", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
   await edgeProbe(page, request, 400, "Set the server Luma key");
-  await page.getByRole("button", { name: "My profile", exact: true }).click();
+  await page.getByRole("link", { name: "My profile", exact: true }).click();
   await page
     .getByRole("button", { name: "Join community", exact: true })
     .or(page.getByLabel("Display name", { exact: true }))
@@ -195,7 +195,7 @@ test("Supabase email sign-in, owner setup, profiles, events, and reviewed Luma C
       .click();
   await page.getByLabel("Display name", { exact: true }).fill("Test organizer");
   await page.getByRole("button", { name: "Save profile", exact: true }).click();
-  await page.getByRole("button", { name: "Events", exact: true }).click();
+  await page.getByRole("link", { name: "Events", exact: true }).click();
   const title = `Test event ${Date.now()}`;
   const hiddenSessionTitle = `Member follow-up ${Date.now()}`;
   const lumaSourceId = `evt-test-${Date.now()}`;
@@ -246,9 +246,9 @@ test("Supabase email sign-in, owner setup, profiles, events, and reviewed Luma C
     member.getByRole("button", { name: "Sign out", exact: true }),
   ).toBeVisible();
   await expect(
-    member.getByRole("button", { name: "Site setup", exact: true }),
+    member.getByRole("link", { name: "Site setup", exact: true }),
   ).toHaveCount(0);
-  await member.getByRole("button", { name: "My profile", exact: true }).click();
+  await member.getByRole("link", { name: "My profile", exact: true }).click();
   await member
     .getByRole("button", { name: "Join community", exact: true })
     .click();
@@ -260,7 +260,7 @@ test("Supabase email sign-in, owner setup, profiles, events, and reviewed Luma C
     .getByRole("button", { name: "Save profile", exact: true })
     .click();
   await expect(member.getByRole("status")).toContainText("Profile saved");
-  await page.getByRole("button", { name: "Members", exact: true }).click();
+  await page.getByRole("link", { name: "Members", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: memberName, exact: true }),
   ).toHaveCount(0);
@@ -271,15 +271,15 @@ test("Supabase email sign-in, owner setup, profiles, events, and reviewed Luma C
     .getByRole("button", { name: "Save profile", exact: true })
     .click();
   await expect(member.getByRole("status")).toContainText("Profile saved");
-  await page.getByRole("button", { name: "Events", exact: true }).click();
-  await page.getByRole("button", { name: "Members", exact: true }).click();
+  await page.getByRole("link", { name: "Events", exact: true }).click();
+  await page.getByRole("link", { name: "Members", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: memberName, exact: true }),
   ).toBeVisible();
   await expect(
     page.getByText("Private biography", { exact: true }),
   ).toHaveCount(0);
-  await member.getByRole("button", { name: "Events", exact: true }).click();
+  await member.getByRole("link", { name: "Events", exact: true }).click();
   const memberEvent = member
     .locator("article")
     .filter({ has: member.getByRole("heading", { name: title, exact: true }) });
@@ -293,7 +293,7 @@ test("Supabase email sign-in, owner setup, profiles, events, and reviewed Luma C
   await expect(member.getByRole("status")).toContainText(
     "Organizer confirmation is separate",
   );
-  await page.getByRole("button", { name: "Events", exact: true }).click();
+  await page.getByRole("link", { name: "Events", exact: true }).click();
   const ownerEvent = page
     .locator("article")
     .filter({ has: page.getByRole("heading", { name: title, exact: true }) });
@@ -326,7 +326,7 @@ test("Supabase email sign-in, owner setup, profiles, events, and reviewed Luma C
     .getByRole("button", { name: "Apply reviewed import", exact: true })
     .click();
   await expect(page.getByRole("status")).toContainText("No emails");
-  await member.getByRole("button", { name: "My profile", exact: true }).click();
+  await member.getByRole("link", { name: "My profile", exact: true }).click();
   await member
     .getByRole("button", {
       name: "Claim imported history for my verified email",
@@ -384,11 +384,11 @@ test("Supabase email sign-in, owner setup, profiles, events, and reviewed Luma C
     }),
   ).not.toBeChecked();
   await member.reload();
-  await member.getByRole("button", { name: "My profile", exact: true }).click();
+  await member.getByRole("link", { name: "My profile", exact: true }).click();
   await expect(member.getByLabel("About you", { exact: true })).toHaveValue(
     incoming.profile.bio,
   );
-  await member.getByRole("button", { name: "Events", exact: true }).click();
+  await member.getByRole("link", { name: "Events", exact: true }).click();
   await member
     .locator("article")
     .filter({ has: member.getByRole("heading", { name: title, exact: true }) })
@@ -458,7 +458,7 @@ test("Supabase email sign-in, owner setup, profiles, events, and reviewed Luma C
   await expect(
     memberSpace.getByRole("heading", { name: privateFeedback, exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Events", exact: true }).click();
+  await page.getByRole("link", { name: "Events", exact: true }).click();
   await page
     .locator("article")
     .filter({ has: page.getByRole("heading", { name: title, exact: true }) })
@@ -509,7 +509,7 @@ test("Supabase email sign-in, owner setup, profiles, events, and reviewed Luma C
     ownerSpace.getByRole("heading", { name: privateFeedback, exact: true }),
   ).toHaveCount(0);
   await member.reload();
-  await member.getByRole("button", { name: "Events", exact: true }).click();
+  await member.getByRole("link", { name: "Events", exact: true }).click();
   await member
     .locator("article")
     .filter({ has: member.getByRole("heading", { name: title, exact: true }) })

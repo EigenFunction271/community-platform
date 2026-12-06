@@ -39,7 +39,7 @@ test("configures a community, preserves the draft, and saves a local preview", a
   ).toBeVisible();
   await page.getByRole("button", { name: "Save local preview" }).click();
   await expect(page.getByRole("status")).toContainText("No site was deployed");
-  await page.getByRole("button", { name: /Preview site/ }).click();
+  await page.getByRole("link", { name: /Preview site/ }).click();
   await expect(
     page.getByRole("heading", { name: "Penang Builders" }),
   ).toBeVisible();
@@ -66,7 +66,7 @@ test("profile answers keep their question after the organizer changes the form",
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "My profile", exact: true }).click();
+  await page.getByRole("link", { name: "My profile", exact: true }).click();
   await page
     .getByRole("button", { name: "Join community", exact: true })
     .click();
@@ -81,12 +81,12 @@ test("profile answers keep their question after the organizer changes the form",
   await answer.fill("Original private answer");
   await page.getByRole("button", { name: "Save profile", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Profile saved");
-  await page.getByRole("button", { name: "Site setup", exact: true }).click();
+  await page.getByRole("link", { name: "Site setup", exact: true }).click();
   await page.getByRole("button", { name: /Your community/ }).click();
   await page.getByLabel("Profile questions").fill("A replacement question?");
   await page.getByRole("button", { name: "Save draft", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Draft saved");
-  await page.getByRole("button", { name: "My profile", exact: true }).click();
+  await page.getByRole("link", { name: "My profile", exact: true }).click();
   await expect(page.getByLabel("A replacement question?")).toHaveValue("");
   await expect(
     page.getByText("Earlier question. Your answer remains private."),
@@ -101,4 +101,14 @@ test("profile answers keep their question after the organizer changes the form",
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+});
+test("routes have their own URLs", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/setup$/);
+  await page.getByRole("link", { name: "Members", exact: true }).click();
+  await expect(page).toHaveURL(/\/members$/);
+  await page.goto("/membership");
+  await expect(
+    page.getByRole("link", { name: "Membership review", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
 });

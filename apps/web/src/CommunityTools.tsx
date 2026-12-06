@@ -1,5 +1,7 @@
 import { EventPlanFields } from "./EventPlanFields.tsx";
-import { EventWorkspace } from "./EventWorkspace.tsx";
+import type { EventWorkspaceProps } from "./EventWorkspace.tsx";
+import { Outlet, useNavigate } from "react-router";
+import { useCommunity } from "./App.tsx";
 import { PortableProfiles } from "./PortableProfiles.tsx";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -17,23 +19,49 @@ import {
 } from "./platform/features.ts";
 import type { Platform } from "./platform/contracts.ts";
 
+type ToolsView = "profile" | "events" | "members" | "directory";
+/** Renders a tools view for a route, with the community layout's state. */
+export function ToolsRoute({
+  view,
+  eventId = null,
+}: {
+  view: ToolsView;
+  eventId?: string | null;
+}) {
+  const c = useCommunity();
+  return (
+    <CommunityTools
+      key={`${view}.${c.authRevision}`}
+      platform={c.platform}
+      owner={c.owner}
+      signedIn={c.access.signedIn}
+      config={c.config}
+      view={view}
+      workspaceId={eventId}
+      onWorkspaceDirty={c.onWorkspaceDirty}
+    />
+  );
+}
 export function CommunityTools({
   platform,
   owner,
   signedIn,
   config,
   view,
+  workspaceId,
   onWorkspaceDirty,
 }: {
   platform: Platform;
   owner: boolean;
   signedIn: boolean;
   config: CommunityConfig;
-  view: "profile" | "events" | "members" | "directory";
+  view: ToolsView;
+  /** The event whose space is open, from /events/:eventId. */
+  workspaceId: string | null;
   onWorkspaceDirty: (dirty: boolean) => void;
 }) {
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
-  const [workspaceId, setWorkspaceId] = useState<string | null>(null);
   const [eventFormOpen, setEventFormOpen] = useState<boolean | null>(null);
   const [workspaceDirty, setWorkspaceDirty] = useState(false),
     [workspaceRefresh, setWorkspaceRefresh] = useState(0);
@@ -113,8 +141,8 @@ export function CommunityTools({
   function openWorkspace(id: string | null) {
     if (!canChangeEvent()) return;
     setError("");
-    setWorkspaceId(id);
     setWorkspaceRefresh((n) => n + 1);
+    void navigate(id ? `/events/${encodeURIComponent(id)}` : "/events");
   }
   async function work(fn: () => Promise<unknown>, message = "Saved.") {
     if (!canChangeEvent()) return;
@@ -853,22 +881,22 @@ export function CommunityTools({
                   Next events
                 </button>
               )}
-              {workspaceId && (
-                <EventWorkspace
-                  key={workspaceId}
-                  eventId={workspaceId}
-                  platform={platform}
-                  config={config}
-                  signedIn={signedIn}
-                  eventRevision={
-                    data.events.find((e) => e.id === workspaceId)?.revision ?? 0
-                  }
-                  refreshKey={workspaceRefresh}
-                  onDirtyChange={updateWorkspaceDirty}
-                  onOpen={openWorkspace}
-                  onClose={() => openWorkspace(null)}
-                />
-              )}
+              <Outlet
+                context={
+                  {
+                    platform,
+                    config,
+                    signedIn,
+                    eventRevision:
+                      data.events.find((e) => e.id === workspaceId)
+                        ?.revision ?? 0,
+                    refreshKey: workspaceRefresh,
+                    onDirtyChange: updateWorkspaceDirty,
+                    onOpen: openWorkspace,
+                    onClose: () => openWorkspace(null),
+                  } satisfies Omit<EventWorkspaceProps, "eventId">
+                }
+              />
               {owner && (
                 <section className="tool-panel fields">
                   <h2>Luma import</h2>

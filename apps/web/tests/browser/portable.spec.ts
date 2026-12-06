@@ -13,7 +13,7 @@ async function community(page: Page, name: string) {
     .getByRole("button", { name: "Save local preview", exact: true })
     .click();
   await expect(page.getByRole("status")).toContainText("No site was deployed");
-  await page.getByRole("button", { name: "My profile", exact: true }).click();
+  await page.getByRole("link", { name: "My profile", exact: true }).click();
   await page
     .getByRole("button", { name: "Join community", exact: true })
     .click();
@@ -130,7 +130,7 @@ test("two independent communities exchange only member-selected fields", async (
     }),
   ).not.toBeChecked();
   await page.reload();
-  await page.getByRole("button", { name: "My profile", exact: true }).click();
+  await page.getByRole("link", { name: "My profile", exact: true }).click();
   await expect(page.getByLabel("Display name", { exact: true })).toHaveValue(
     "Source builder",
   );

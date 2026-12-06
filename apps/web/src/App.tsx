@@ -1,6 +1,15 @@
 import { eventTemplateIds, eventTemplates } from "@openforum/events";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  Link,
+  NavLink,
+  Outlet,
+  useBlocker,
+  useLocation,
+  useNavigate,
+  useOutletContext,
+} from "react-router";
+import {
   appearanceIds,
   appearances,
   selectTemplate,
@@ -16,7 +25,6 @@ import {
   validateConfig,
 } from "./modules.ts";
 import type { Access, Platform, SiteState } from "./platform/contracts.ts";
-import { CommunityTools } from "./CommunityTools.tsx";
 
 const steps = [
   "Starting template",
@@ -55,16 +63,13 @@ export function App({
   const [config, setConfig] = useState(initial);
   const [saved, setSaved] = useState<SiteState | null>(null);
   const [access, setAccess] = useState<Access | null>(null);
-  const [step, setStep] = useState(0);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
-  const [showSite, setShowSite] = useState(false);
   const [email, setEmail] = useState("");
   const [secret, setSecret] = useState("");
-  const [toolsView, setToolsView] = useState<
-    "profile" | "events" | "members" | "directory" | null
-  >(null);
+  const { pathname } = useLocation();
+  const routerNavigate = useNavigate();
   const [authRevision, setAuthRevision] = useState(0);
   const [workspaceDirty, setWorkspaceDirty] = useState(false);
   const updateWorkspaceDirty = useCallback((dirty: boolean) => {
@@ -83,26 +88,30 @@ export function App({
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [workspaceDirty]);
+  const dirtyMessage =
+    "Save or discard your event entry before leaving this workspace.";
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      workspaceDirty && currentLocation.pathname !== nextLocation.pathname,
+  );
+  useEffect(() => {
+    if (blocker.state !== "blocked") return;
+    setError(dirtyMessage);
+    blocker.reset();
+  }, [blocker]);
   function canNavigate() {
     if (workspaceDirty) {
-      setError(
-        "Save or discard your event entry before leaving this workspace.",
-      );
+      setError(dirtyMessage);
       return false;
     }
     setError("");
     return true;
   }
-  function navigate(view: typeof toolsView, site = showSite) {
-    if (!canNavigate()) return;
-    setToolsView(view);
-    setShowSite(site);
-  }
 
   useEffect(() => {
     setNotice("");
-    setError("");
-  }, [toolsView]);
+    setError((current) => (current === dirtyMessage ? current : ""));
+  }, [pathname]);
   useEffect(
     () =>
       platform.onAuthChange?.(() => {
@@ -111,7 +120,6 @@ export function App({
       }),
     [platform],
   );
-  const heading = useRef<HTMLHeadingElement>(null);
   const draftKey = `community-platform.draft.${platform.mode}.supabase.${location.host}`;
   useEffect(() => {
     let active = true;
@@ -142,8 +150,6 @@ export function App({
             }
           }
         }
-        if (platform.mode === "connected" && !permissions.owner)
-          setShowSite(true);
       } catch (e) {
         if (active) setError(message(e));
       }
@@ -177,11 +183,6 @@ export function App({
     } finally {
       setBusy(false);
     }
-  }
-  function go(next: number) {
-    setError("");
-    setStep(next);
-    requestAnimationFrame(() => heading.current?.focus());
   }
   async function save(publish: boolean) {
     await run(async () => {
@@ -232,19 +233,12 @@ export function App({
       style={{ "--community-accent": config.accent } as React.CSSProperties}
     >
       <header className="topbar">
-        <a
-          href="#"
-          className="wordmark"
-          onClick={(e) => {
-            e.preventDefault();
-            navigate(null, false);
-          }}
-        >
+        <Link to={owner ? "/setup" : "/"} className="wordmark">
           <span className="brandmark" aria-hidden="true">
             c
           </span>
           community<span className="wordmark-light"> / platform</span>
-        </a>
+        </Link>
         <div className="top-actions">
           <span className="preset-badge">
             Supabase
@@ -255,48 +249,34 @@ export function App({
               : "Connected backend"}
           </span>
           {owner && (
-            <button
+            <Link
               className="text-button"
-              onClick={() => {
-                navigate(null, !showSite);
-              }}
+              to={pathname === "/setup" ? "/" : "/setup"}
             >
-              {showSite ? "Back to setup" : "Preview site"}{" "}
+              {pathname === "/setup" ? "Preview site" : "Back to setup"}{" "}
               <span aria-hidden="true">↗</span>
-            </button>
+            </Link>
           )}
         </div>
       </header>
       {access && access.initialized && (
         <nav className="community-nav" aria-label="Community tools">
-          <button
-            onClick={() => {
-              navigate(null, true);
-            }}
-          >
+          <NavLink to="/" end>
             Community home
-          </button>
+          </NavLink>
           {config.modules.includes("profiles") && (
             <>
-              <button onClick={() => navigate("directory")}>Members</button>
-              <button onClick={() => navigate("profile")}>My profile</button>
+              <NavLink to="/members">Members</NavLink>
+              <NavLink to="/profile">My profile</NavLink>
             </>
           )}
           {config.modules.includes("events") && (
-            <button onClick={() => navigate("events")}>Events</button>
+            <NavLink to="/events">Events</NavLink>
           )}
           {owner && (
             <>
-              <button onClick={() => navigate("members")}>
-                Membership review
-              </button>
-              <button
-                onClick={() => {
-                  navigate(null, false);
-                }}
-              >
-                Site setup
-              </button>
+              <NavLink to="/membership">Membership review</NavLink>
+              <NavLink to="/setup">Site setup</NavLink>
             </>
           )}
           {access.signedIn && platform.mode === "connected" && (
@@ -305,8 +285,7 @@ export function App({
                 void run(async () => {
                   if (!canNavigate()) return;
                   await platform.signOut();
-                  setToolsView(null);
-                  setShowSite(true);
+                  void routerNavigate("/");
                 })
               }
             >
@@ -393,7 +372,7 @@ export function App({
                   await platform.bootstrap(secret);
                   setSecret("");
                   setAccess(await platform.access());
-                  setShowSite(false);
+                  void routerNavigate("/setup");
                 });
               }}
             >
@@ -429,502 +408,25 @@ export function App({
           )}
         </section>
       )}
-      {access && toolsView ? (
-        <CommunityTools
-          key={`${toolsView}.${authRevision}`}
-          platform={platform}
-          owner={owner}
-          signedIn={access.signedIn}
-          config={config}
-          view={toolsView}
-          onWorkspaceDirty={updateWorkspaceDirty}
+      {access && (
+        <Outlet
+          context={
+            {
+              platform,
+              config,
+              edit,
+              saved,
+              access,
+              owner,
+              busy,
+              save,
+              download,
+              setError,
+              authRevision,
+              onWorkspaceDirty: updateWorkspaceDirty,
+            } satisfies CommunityContext
+          }
         />
-      ) : access && (showSite || !owner) ? (
-        <SitePreview
-          config={config}
-          example={owner && platform.mode === "preview"}
-          published={saved?.published ?? false}
-        />
-      ) : (
-        owner && (
-          <div className="workspace">
-            <aside className="sidebar">
-              <span className="eyebrow">Make it your own</span>
-              <h1>
-                A home for
-                <br />
-                your community.
-              </h1>
-              <p>
-                Start with what you need.
-                <br />
-                Keep control as you grow.
-              </p>
-              <ol className="steps">
-                {steps.map((title, i) => (
-                  <li key={title}>
-                    <button
-                      aria-current={i === step ? "step" : undefined}
-                      onClick={() => go(i)}
-                    >
-                      <span className="step-number">
-                        {i < step ? "✓" : i + 1}
-                      </span>
-                      {title}
-                    </button>
-                  </li>
-                ))}
-              </ol>
-              <div className="sidebar-footer">
-                <span className="status-dot" />
-                {platform.mode === "preview"
-                  ? "Saved drafts stay on this browser"
-                  : "Your own database. Your own settings."}
-              </div>
-            </aside>
-            <main className="wizard">
-              <div className="section-kicker">SETUP / 0{step + 1}</div>
-              <h2 ref={heading} tabIndex={-1}>
-                {
-                  [
-                    "Choose your community's look.",
-                    "Tell us about your community.",
-                    "Choose what belongs here.",
-                    "Bring your history with you.",
-                    "Make yourself at home.",
-                  ][step]
-                }
-              </h2>
-              <p className="lead">
-                {
-                  [
-                    "Choose a look. Then choose how your community comes together.",
-                    "These details appear on your site. Set the rules that fit your members.",
-                    "Modules shape the site. Your settings stay in place when a module is off.",
-                    "Your community can launch without an external connection.",
-                    "Review your choices. Save a draft or publish your community settings.",
-                  ][step]
-                }
-              </p>
-              {step === 0 && (
-                <div className="starting-choices">
-                  <div
-                    className="appearance-grid"
-                    role="group"
-                    aria-label="Visual style"
-                  >
-                    {appearanceIds.map((id) => (
-                      <button
-                        key={id}
-                        className={`appearance-card ${(config.appearance ?? "studio") === id ? "selected" : ""}`}
-                        aria-pressed={(config.appearance ?? "studio") === id}
-                        aria-label={`Use ${appearances[id].title} style`}
-                        onClick={() =>
-                          edit({
-                            ...config,
-                            appearance: id,
-                            accent: appearances[id].accent,
-                          })
-                        }
-                      >
-                        <img
-                          src={appearances[id].image}
-                          alt=""
-                          width="960"
-                          height="540"
-                        />
-                        <span className="appearance-copy">
-                          <strong>{appearances[id].title}</strong>
-                          <span className="radio-dot" aria-hidden="true" />
-                        </span>
-                        <small>{appearances[id].description}</small>
-                      </button>
-                    ))}
-                  </div>
-                  <div className="choice-heading">
-                    <h3>A starting structure</h3>
-                    <p>You can change these modules later.</p>
-                  </div>
-                  <div className="template-grid">
-                    {Object.entries(templates).map(([id, template]) => (
-                      <button
-                        key={id}
-                        className={`template-card ${config.template === id ? "selected" : ""}`}
-                        aria-pressed={config.template === id}
-                        onClick={() =>
-                          edit(
-                            selectTemplate(
-                              config,
-                              id as CommunityConfig["template"],
-                            ),
-                          )
-                        }
-                      >
-                        <div className="template-copy">
-                          <div className="card-top">
-                            <span className="eyebrow">
-                              {id === "build-group"
-                                ? "Build together"
-                                : "Meet and share"}
-                            </span>
-                            <span className="radio-dot" />
-                          </div>
-                          <h3>{template.title}</h3>
-                          <p>{template.description}</p>
-                          <div className="tag-row">
-                            {template.modules.map((m) => (
-                              <span key={m}>{modules[m].title}</span>
-                            ))}
-                          </div>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {step === 1 && (
-                <div className="fields">
-                  <label>
-                    Community name
-                    <input
-                      value={config.name}
-                      maxLength={80}
-                      onChange={(e) =>
-                        edit({ ...config, name: e.target.value })
-                      }
-                    />
-                  </label>
-                  <label>
-                    What brings your members together?
-                    <textarea
-                      rows={3}
-                      maxLength={1000}
-                      value={config.description}
-                      onChange={(e) =>
-                        edit({ ...config, description: e.target.value })
-                      }
-                    />
-                  </label>
-                  <div className="field-row">
-                    <label>
-                      Language for dates
-                      <select
-                        value={config.language}
-                        onChange={(e) =>
-                          edit({ ...config, language: e.target.value })
-                        }
-                      >
-                        <option value="en">English</option>
-                        <option value="ms">Bahasa Melayu</option>
-                      </select>
-                    </label>
-                    <label>
-                      Time zone
-                      <input
-                        value={config.timezone}
-                        onChange={(e) =>
-                          edit({ ...config, timezone: e.target.value })
-                        }
-                        list="timezones"
-                      />
-                      <datalist id="timezones">
-                        <option value="Asia/Kuala_Lumpur" />
-                        <option value="Asia/Singapore" />
-                        <option value="Asia/Bangkok" />
-                        <option value="Asia/Jakarta" />
-                        <option value="UTC" />
-                      </datalist>
-                    </label>
-                  </div>
-                  <div className="field-row">
-                    <label>
-                      Accent colour
-                      <input
-                        type="color"
-                        value={config.accent}
-                        onChange={(e) =>
-                          edit({ ...config, accent: e.target.value })
-                        }
-                      />
-                    </label>
-                    <label>
-                      Membership rule
-                      <select
-                        value={config.membership}
-                        onChange={(e) =>
-                          edit({
-                            ...config,
-                            membership: e.target
-                              .value as CommunityConfig["membership"],
-                          })
-                        }
-                      >
-                        <option value="open">Open to verified members</option>
-                        <option value="approval">Organizer approval</option>
-                        <option value="invite">By invitation</option>
-                      </select>
-                    </label>
-                  </div>
-                  <label>
-                    Profile questions
-                    <span className="field-hint">
-                      One question per line. These are your community's starting
-                      questions.
-                    </span>
-                    <textarea
-                      rows={4}
-                      value={config.profileQuestions.join("\n")}
-                      onChange={(e) =>
-                        edit({
-                          ...config,
-                          profileQuestions: e.target.value.split("\n"),
-                        })
-                      }
-                    />
-                  </label>
-                </div>
-              )}
-              {step === 2 && (
-                <div className="module-list">
-                  {moduleIds.map((id) => (
-                    <label className="module-card" key={id}>
-                      <div>
-                        <h3>{modules[id].title}</h3>
-                        <p>{modules[id].description}</p>
-                        <small>
-                          {modules[id].stage}
-                          {modules[id].dependsOn.length > 0
-                            ? ` · Needs ${modules[id].dependsOn.map((d) => modules[d].title).join(", ")}`
-                            : ""}
-                        </small>
-                      </div>
-                      <input
-                        type="checkbox"
-                        role="switch"
-                        checked={config.modules.includes(id)}
-                        onChange={(e) =>
-                          edit(toggleModule(config, id, e.target.checked))
-                        }
-                        aria-label={modules[id].title}
-                      />
-                    </label>
-                  ))}
-                  {config.modules.includes("events") && (
-                    <fieldset className="event-template-options">
-                      <legend>Event templates available to organizers</legend>
-                      <p>
-                        Choose starting formats. Custom events stay available.
-                        Enable the optional modules above to use their tools.
-                      </p>
-                      {eventTemplateIds.map((id) => (
-                        <label className="module-option" key={id}>
-                          <div>
-                            <strong>{eventTemplates[id].title}</strong>
-                            <small>{eventTemplates[id].description}</small>
-                          </div>
-                          <input
-                            type="checkbox"
-                            checked={(
-                              config.eventTemplates ?? eventTemplateIds
-                            ).includes(id)}
-                            onChange={(e) =>
-                              edit({
-                                ...config,
-                                eventTemplates: e.target.checked
-                                  ? [
-                                      ...(config.eventTemplates ??
-                                        eventTemplateIds),
-                                      id,
-                                    ]
-                                  : (
-                                      config.eventTemplates ?? eventTemplateIds
-                                    ).filter((t) => t !== id),
-                              })
-                            }
-                            aria-label={`Offer ${eventTemplates[id].title}`}
-                          />
-                        </label>
-                      ))}
-                    </fieldset>
-                  )}
-                  {config.modules.includes("projects") &&
-                    !config.modules.includes("events") && (
-                      <p className="fine-print">
-                        Project records currently live in event spaces. Enable
-                        Events to add or view them.
-                      </p>
-                    )}
-                  <p className="fine-print">
-                    Profiles, events, and profile exchange now have member
-                    tools. Email delivery is still planned.
-                  </p>
-                </div>
-              )}
-              {step === 3 && (
-                <div className="connector-list">
-                  {connectorInfo.map((c, i) => (
-                    <article className="connector-card" key={c.name}>
-                      <span className="connector-icon" aria-hidden="true">
-                        {["L", "A", "M"][i]}
-                      </span>
-                      <div>
-                        <h3>{c.name}</h3>
-                        <span className="eyebrow">{c.kind}</span>
-                        <p>{c.detail}</p>
-                      </div>
-                      <span className="planned-badge">
-                        {c.name === "Luma"
-                          ? "Available in Events"
-                          : "Snapshot files"}
-                      </span>
-                    </article>
-                  ))}
-                  <div className="principle-note">
-                    <h3>You choose what moves.</h3>
-                    <p>
-                      Imports do not publish profiles, subscribe guests, or send
-                      email. Members will choose the profile fields they share.
-                    </p>
-                  </div>
-                </div>
-              )}
-              {step === 4 && (
-                <div className="review">
-                  <dl>
-                    <div>
-                      <dt>Community</dt>
-                      <dd>{config.name}</dd>
-                    </div>
-                    <div>
-                      <dt>Starting template</dt>
-                      <dd>{templates[config.template].title}</dd>
-                    </div>
-                    <div>
-                      <dt>Backend</dt>
-                      <dd>
-                        Supabase + Supabase Auth
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Membership</dt>
-                      <dd>
-                        {
-                          {
-                            open: "Open to verified members",
-                            approval: "Organizer approval",
-                            invite: "By invitation",
-                          }[config.membership]
-                        }
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Selected modules</dt>
-                      <dd>
-                        {registry
-                          .enabled(config)
-                          .map((m) => m.title)
-                          .join(", ") || "Core only"}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Visual style</dt>
-                      <dd>
-                        {appearances[config.appearance ?? "studio"].title}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>External connections</dt>
-                      <dd>None</dd>
-                    </div>
-                  </dl>
-                  <p className="principle-note">
-                    {platform.mode === "preview"
-                      ? "You are in local preview. Publishing here saves a preview on this browser. Connect your backend before opening a real site."
-                      : "Publishing opens the community site with the selected membership rules and modules."}
-                  </p>
-                  <button
-                    className="button"
-                    disabled={busy}
-                    onClick={() => void save(true)}
-                  >
-                    {busy
-                      ? "Saving…"
-                      : platform.mode === "preview"
-                        ? "Save local preview"
-                        : "Publish community settings"}{" "}
-                    <span aria-hidden="true">↗</span>
-                  </button>
-                  <button className="text-button" onClick={download}>
-                    Download settings
-                  </button>
-                </div>
-              )}
-              <footer className="wizard-footer">
-                <button
-                  className="text-button"
-                  disabled={step === 0 || busy}
-                  onClick={() => go(step - 1)}
-                >
-                  ← Back
-                </button>
-                <span className="footer-spacer" />
-                <button
-                  className="text-button"
-                  disabled={busy}
-                  onClick={() => void save(false)}
-                >
-                  Save draft
-                </button>
-                {step < steps.length - 1 && (
-                  <button
-                    className="button"
-                    disabled={busy}
-                    onClick={() => {
-                      try {
-                        validateConfig(config);
-                        go(step + 1);
-                      } catch (e) {
-                        setError(message(e));
-                      }
-                    }}
-                  >
-                    Continue <span aria-hidden="true">→</span>
-                  </button>
-                )}
-              </footer>
-            </main>
-            <aside className="live-panel">
-              <span className="eyebrow">Your community, taking shape</span>
-              <div className="mini-browser">
-                <div className="browser-bar">
-                  <i />
-                  <i />
-                  <i />
-                  <span>your-community</span>
-                </div>
-                <SitePreview
-                  config={config}
-                  example
-                  compact
-                  published={false}
-                />
-              </div>
-              <p className="live-caption">
-                Example content. Your real site starts empty.
-              </p>
-              <div className="local-first">
-                <span aria-hidden="true">◌</span>
-                <div>
-                  <h3>Locally led. Open by design.</h3>
-                  <p>
-                    Your community keeps its own settings and records.
-                    Connections stay optional.
-                  </p>
-                </div>
-              </div>
-            </aside>
-          </div>
-        )
       )}
       <footer className="page-footer">
         Built for communities that build things.
@@ -933,10 +435,516 @@ export function App({
     </div>
   );
 }
+export type CommunityContext = {
+  platform: Platform;
+  config: CommunityConfig;
+  edit: (next: CommunityConfig) => void;
+  saved: SiteState | null;
+  access: Access;
+  owner: boolean;
+  busy: boolean;
+  save: (publish: boolean) => Promise<void>;
+  download: () => void;
+  setError: (message: string) => void;
+  authRevision: number;
+  onWorkspaceDirty: (dirty: boolean) => void;
+};
+export const useCommunity = () => useOutletContext<CommunityContext>();
+
+export function SetupWizard() {
+  const { platform, config, edit, busy, save, download, setError } =
+    useCommunity();
+  const [step, setStep] = useState(0);
+  const heading = useRef<HTMLHeadingElement>(null);
+  function go(next: number) {
+    setError("");
+    setStep(next);
+    requestAnimationFrame(() => heading.current?.focus());
+  }
+  return (
+    <div className="workspace">
+      <aside className="sidebar">
+        <span className="eyebrow">Make it your own</span>
+        <h1>
+          A home for
+          <br />
+          your community.
+        </h1>
+        <p>
+          Start with what you need.
+          <br />
+          Keep control as you grow.
+        </p>
+        <ol className="steps">
+          {steps.map((title, i) => (
+            <li key={title}>
+              <button
+                aria-current={i === step ? "step" : undefined}
+                onClick={() => go(i)}
+              >
+                <span className="step-number">
+                  {i < step ? "✓" : i + 1}
+                </span>
+                {title}
+              </button>
+            </li>
+          ))}
+        </ol>
+        <div className="sidebar-footer">
+          <span className="status-dot" />
+          {platform.mode === "preview"
+            ? "Saved drafts stay on this browser"
+            : "Your own database. Your own settings."}
+        </div>
+      </aside>
+      <main className="wizard">
+        <div className="section-kicker">SETUP / 0{step + 1}</div>
+        <h2 ref={heading} tabIndex={-1}>
+          {
+            [
+              "Choose your community's look.",
+              "Tell us about your community.",
+              "Choose what belongs here.",
+              "Bring your history with you.",
+              "Make yourself at home.",
+            ][step]
+          }
+        </h2>
+        <p className="lead">
+          {
+            [
+              "Choose a look. Then choose how your community comes together.",
+              "These details appear on your site. Set the rules that fit your members.",
+              "Modules shape the site. Your settings stay in place when a module is off.",
+              "Your community can launch without an external connection.",
+              "Review your choices. Save a draft or publish your community settings.",
+            ][step]
+          }
+        </p>
+        {step === 0 && (
+          <div className="starting-choices">
+            <div
+              className="appearance-grid"
+              role="group"
+              aria-label="Visual style"
+            >
+              {appearanceIds.map((id) => (
+                <button
+                  key={id}
+                  className={`appearance-card ${(config.appearance ?? "studio") === id ? "selected" : ""}`}
+                  aria-pressed={(config.appearance ?? "studio") === id}
+                  aria-label={`Use ${appearances[id].title} style`}
+                  onClick={() =>
+                    edit({
+                      ...config,
+                      appearance: id,
+                      accent: appearances[id].accent,
+                    })
+                  }
+                >
+                  <img
+                    src={appearances[id].image}
+                    alt=""
+                    width="960"
+                    height="540"
+                  />
+                  <span className="appearance-copy">
+                    <strong>{appearances[id].title}</strong>
+                    <span className="radio-dot" aria-hidden="true" />
+                  </span>
+                  <small>{appearances[id].description}</small>
+                </button>
+              ))}
+            </div>
+            <div className="choice-heading">
+              <h3>A starting structure</h3>
+              <p>You can change these modules later.</p>
+            </div>
+            <div className="template-grid">
+              {Object.entries(templates).map(([id, template]) => (
+                <button
+                  key={id}
+                  className={`template-card ${config.template === id ? "selected" : ""}`}
+                  aria-pressed={config.template === id}
+                  onClick={() =>
+                    edit(
+                      selectTemplate(
+                        config,
+                        id as CommunityConfig["template"],
+                      ),
+                    )
+                  }
+                >
+                  <div className="template-copy">
+                    <div className="card-top">
+                      <span className="eyebrow">
+                        {id === "build-group"
+                          ? "Build together"
+                          : "Meet and share"}
+                      </span>
+                      <span className="radio-dot" />
+                    </div>
+                    <h3>{template.title}</h3>
+                    <p>{template.description}</p>
+                    <div className="tag-row">
+                      {template.modules.map((m) => (
+                        <span key={m}>{modules[m].title}</span>
+                      ))}
+                    </div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {step === 1 && (
+          <div className="fields">
+            <label>
+              Community name
+              <input
+                value={config.name}
+                maxLength={80}
+                onChange={(e) =>
+                  edit({ ...config, name: e.target.value })
+                }
+              />
+            </label>
+            <label>
+              What brings your members together?
+              <textarea
+                rows={3}
+                maxLength={1000}
+                value={config.description}
+                onChange={(e) =>
+                  edit({ ...config, description: e.target.value })
+                }
+              />
+            </label>
+            <div className="field-row">
+              <label>
+                Language for dates
+                <select
+                  value={config.language}
+                  onChange={(e) =>
+                    edit({ ...config, language: e.target.value })
+                  }
+                >
+                  <option value="en">English</option>
+                  <option value="ms">Bahasa Melayu</option>
+                </select>
+              </label>
+              <label>
+                Time zone
+                <input
+                  value={config.timezone}
+                  onChange={(e) =>
+                    edit({ ...config, timezone: e.target.value })
+                  }
+                  list="timezones"
+                />
+                <datalist id="timezones">
+                  <option value="Asia/Kuala_Lumpur" />
+                  <option value="Asia/Singapore" />
+                  <option value="Asia/Bangkok" />
+                  <option value="Asia/Jakarta" />
+                  <option value="UTC" />
+                </datalist>
+              </label>
+            </div>
+            <div className="field-row">
+              <label>
+                Accent colour
+                <input
+                  type="color"
+                  value={config.accent}
+                  onChange={(e) =>
+                    edit({ ...config, accent: e.target.value })
+                  }
+                />
+              </label>
+              <label>
+                Membership rule
+                <select
+                  value={config.membership}
+                  onChange={(e) =>
+                    edit({
+                      ...config,
+                      membership: e.target
+                        .value as CommunityConfig["membership"],
+                    })
+                  }
+                >
+                  <option value="open">Open to verified members</option>
+                  <option value="approval">Organizer approval</option>
+                  <option value="invite">By invitation</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              Profile questions
+              <span className="field-hint">
+                One question per line. These are your community's starting
+                questions.
+              </span>
+              <textarea
+                rows={4}
+                value={config.profileQuestions.join("\n")}
+                onChange={(e) =>
+                  edit({
+                    ...config,
+                    profileQuestions: e.target.value.split("\n"),
+                  })
+                }
+              />
+            </label>
+          </div>
+        )}
+        {step === 2 && (
+          <div className="module-list">
+            {moduleIds.map((id) => (
+              <label className="module-card" key={id}>
+                <div>
+                  <h3>{modules[id].title}</h3>
+                  <p>{modules[id].description}</p>
+                  <small>
+                    {modules[id].stage}
+                    {modules[id].dependsOn.length > 0
+                      ? ` · Needs ${modules[id].dependsOn.map((d) => modules[d].title).join(", ")}`
+                      : ""}
+                  </small>
+                </div>
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={config.modules.includes(id)}
+                  onChange={(e) =>
+                    edit(toggleModule(config, id, e.target.checked))
+                  }
+                  aria-label={modules[id].title}
+                />
+              </label>
+            ))}
+            {config.modules.includes("events") && (
+              <fieldset className="event-template-options">
+                <legend>Event templates available to organizers</legend>
+                <p>
+                  Choose starting formats. Custom events stay available.
+                  Enable the optional modules above to use their tools.
+                </p>
+                {eventTemplateIds.map((id) => (
+                  <label className="module-option" key={id}>
+                    <div>
+                      <strong>{eventTemplates[id].title}</strong>
+                      <small>{eventTemplates[id].description}</small>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={(
+                        config.eventTemplates ?? eventTemplateIds
+                      ).includes(id)}
+                      onChange={(e) =>
+                        edit({
+                          ...config,
+                          eventTemplates: e.target.checked
+                            ? [
+                                ...(config.eventTemplates ??
+                                  eventTemplateIds),
+                                id,
+                              ]
+                            : (
+                                config.eventTemplates ?? eventTemplateIds
+                              ).filter((t) => t !== id),
+                        })
+                      }
+                      aria-label={`Offer ${eventTemplates[id].title}`}
+                    />
+                  </label>
+                ))}
+              </fieldset>
+            )}
+            {config.modules.includes("projects") &&
+              !config.modules.includes("events") && (
+                <p className="fine-print">
+                  Project records currently live in event spaces. Enable
+                  Events to add or view them.
+                </p>
+              )}
+            <p className="fine-print">
+              Profiles, events, and profile exchange now have member
+              tools. Email delivery is still planned.
+            </p>
+          </div>
+        )}
+        {step === 3 && (
+          <div className="connector-list">
+            {connectorInfo.map((c, i) => (
+              <article className="connector-card" key={c.name}>
+                <span className="connector-icon" aria-hidden="true">
+                  {["L", "A", "M"][i]}
+                </span>
+                <div>
+                  <h3>{c.name}</h3>
+                  <span className="eyebrow">{c.kind}</span>
+                  <p>{c.detail}</p>
+                </div>
+                <span className="planned-badge">
+                  {c.name === "Luma"
+                    ? "Available in Events"
+                    : "Snapshot files"}
+                </span>
+              </article>
+            ))}
+            <div className="principle-note">
+              <h3>You choose what moves.</h3>
+              <p>
+                Imports do not publish profiles, subscribe guests, or send
+                email. Members will choose the profile fields they share.
+              </p>
+            </div>
+          </div>
+        )}
+        {step === 4 && (
+          <div className="review">
+            <dl>
+              <div>
+                <dt>Community</dt>
+                <dd>{config.name}</dd>
+              </div>
+              <div>
+                <dt>Starting template</dt>
+                <dd>{templates[config.template].title}</dd>
+              </div>
+              <div>
+                <dt>Backend</dt>
+                <dd>
+                  Supabase + Supabase Auth
+                </dd>
+              </div>
+              <div>
+                <dt>Membership</dt>
+                <dd>
+                  {
+                    {
+                      open: "Open to verified members",
+                      approval: "Organizer approval",
+                      invite: "By invitation",
+                    }[config.membership]
+                  }
+                </dd>
+              </div>
+              <div>
+                <dt>Selected modules</dt>
+                <dd>
+                  {registry
+                    .enabled(config)
+                    .map((m) => m.title)
+                    .join(", ") || "Core only"}
+                </dd>
+              </div>
+              <div>
+                <dt>Visual style</dt>
+                <dd>
+                  {appearances[config.appearance ?? "studio"].title}
+                </dd>
+              </div>
+              <div>
+                <dt>External connections</dt>
+                <dd>None</dd>
+              </div>
+            </dl>
+            <p className="principle-note">
+              {platform.mode === "preview"
+                ? "You are in local preview. Publishing here saves a preview on this browser. Connect your backend before opening a real site."
+                : "Publishing opens the community site with the selected membership rules and modules."}
+            </p>
+            <button
+              className="button"
+              disabled={busy}
+              onClick={() => void save(true)}
+            >
+              {busy
+                ? "Saving…"
+                : platform.mode === "preview"
+                  ? "Save local preview"
+                  : "Publish community settings"}{" "}
+              <span aria-hidden="true">↗</span>
+            </button>
+            <button className="text-button" onClick={download}>
+              Download settings
+            </button>
+          </div>
+        )}
+        <footer className="wizard-footer">
+          <button
+            className="text-button"
+            disabled={step === 0 || busy}
+            onClick={() => go(step - 1)}
+          >
+            ← Back
+          </button>
+          <span className="footer-spacer" />
+          <button
+            className="text-button"
+            disabled={busy}
+            onClick={() => void save(false)}
+          >
+            Save draft
+          </button>
+          {step < steps.length - 1 && (
+            <button
+              className="button"
+              disabled={busy}
+              onClick={() => {
+                try {
+                  validateConfig(config);
+                  go(step + 1);
+                } catch (e) {
+                  setError(message(e));
+                }
+              }}
+            >
+              Continue <span aria-hidden="true">→</span>
+            </button>
+          )}
+        </footer>
+      </main>
+      <aside className="live-panel">
+        <span className="eyebrow">Your community, taking shape</span>
+        <div className="mini-browser">
+          <div className="browser-bar">
+            <i />
+            <i />
+            <i />
+            <span>your-community</span>
+          </div>
+          <SitePreview
+            config={config}
+            example
+            compact
+            published={false}
+          />
+        </div>
+        <p className="live-caption">
+          Example content. Your real site starts empty.
+        </p>
+        <div className="local-first">
+          <span aria-hidden="true">◌</span>
+          <div>
+            <h3>Locally led. Open by design.</h3>
+            <p>
+              Your community keeps its own settings and records.
+              Connections stay optional.
+            </p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  );
+}
 function message(e: unknown) {
   return e instanceof Error ? e.message : "The operation failed. Try again.";
 }
-function SitePreview({
+export function SitePreview({
   config,
   example,
   compact = false,

@@ -5,6 +5,8 @@ async function event(
   template: string,
   link?: string,
 ) {
+  // Wait for the events route to render before reading the composer state.
+  await page.locator(".event-composer > summary").waitFor();
   if (!(await page.getByLabel("Event title", { exact: true }).isVisible()))
     await page.locator(".event-composer > summary").click();
   await page.getByLabel("Event title", { exact: true }).fill(title);
@@ -62,7 +64,7 @@ test("setup modules support linked event archives with projects, readings, and f
     .getByRole("button", { name: "Save local preview", exact: true })
     .click();
   await expect(page.getByRole("status")).toContainText("No site was deployed");
-  await page.getByRole("button", { name: "Events", exact: true }).click();
+  await page.getByRole("link", { name: "Events", exact: true }).click();
   await expect(
     page
       .getByLabel("Event template", { exact: true })
@@ -74,6 +76,8 @@ test("setup modules support linked event archives with projects, readings, and f
     .getByRole("button", { name: "Open event space", exact: true })
     .click();
   const space = page.getByRole("region", { name: "Event space", exact: true });
+  await expect(page).toHaveURL(/\/events\/[^/]+$/);
+  const spaceUrl = page.url();
   await expect(
     space.getByRole("heading", {
       name: "Build morning · Event space",
@@ -84,7 +88,7 @@ test("setup modules support linked event archives with projects, readings, and f
     space.getByRole("button", { name: "Demo evening", exact: true }),
   ).toBeVisible();
   await space.getByLabel("Entry title", { exact: true }).fill("Unsaved draft");
-  await page.getByRole("button", { name: "My profile", exact: true }).click();
+  await page.getByRole("link", { name: "My profile", exact: true }).click();
   await expect(
     page.getByRole("alert").filter({ hasText: "Save or discard" }),
   ).toBeVisible();
@@ -149,7 +153,12 @@ test("setup modules support linked event archives with projects, readings, and f
     space.getByRole("heading", { name: "Next time", exact: true }),
   ).toBeVisible();
   await page.reload();
-  await page.getByRole("button", { name: "Events", exact: true }).click();
+  expect(page.url()).toBe(spaceUrl);
+  await expect(
+    space.getByRole("heading", { name: "Agent diary", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Events", exact: true }).click();
+  await expect(page).toHaveURL(/\/events$/);
   await card(page, "Build morning")
     .getByRole("button", { name: "Open event space", exact: true })
     .click();

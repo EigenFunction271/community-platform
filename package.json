@@ -21,14 +21,14 @@
     "doctor": "node scripts/doctor.ts",
     "verify:setup": "node scripts/verify-setup.ts",
     "bootstrap:secret": "node scripts/bootstrap-secret.ts",
-    "preview": "npm run preview -w @openforum/web"
+    "preview": "npm run preview -w @openforum/web",
+    "start": "npm run start -w @openforum/web"
   },
   "devDependencies": {
     "@playwright/test": "1.58.2",
     "@types/node": "24.10.1",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "6.3.1",
     "typescript": "7.0.2",
     "vite": "8.4.1",
     "vitest": "5.1.2"

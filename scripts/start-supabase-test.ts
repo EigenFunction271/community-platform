@@ -11,13 +11,13 @@ const child = spawn(
   [
     "exec",
     "--",
-    "vite",
+    "react-router",
+    "dev",
     "--host",
     "127.0.0.1",
     "--port",
     "5174",
     "--strictPort",
-    "--bypass-lock",
   ],
   {
     stdio: "inherit",

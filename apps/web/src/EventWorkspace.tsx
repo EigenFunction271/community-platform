@@ -25,6 +25,17 @@ const audiences = {
   members: "Community members",
   public: "Public",
 };
+export type EventWorkspaceProps = {
+  eventId: string;
+  platform: Platform;
+  config: CommunityConfig;
+  signedIn: boolean;
+  onOpen: (id: string) => void;
+  onClose: () => void;
+  eventRevision: number;
+  refreshKey: number;
+  onDirtyChange: (dirty: boolean) => void;
+};
 export function EventWorkspace({
   eventId,
   platform,
@@ -35,17 +46,7 @@ export function EventWorkspace({
   eventRevision,
   refreshKey,
   onDirtyChange,
-}: {
-  eventId: string;
-  platform: Platform;
-  config: CommunityConfig;
-  signedIn: boolean;
-  onOpen: (id: string) => void;
-  onClose: () => void;
-  eventRevision: number;
-  refreshKey: number;
-  onDirtyChange: (dirty: boolean) => void;
-}) {
+}: EventWorkspaceProps) {
   const [space, setSpace] = useState<EventSpace | null>(null),
     [kind, setKind] = useState<NoteKind>("project"),
     [audience, setAudience] = useState<EventNoteQuery["audience"]>(
