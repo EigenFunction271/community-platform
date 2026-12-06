@@ -1,16 +1,16 @@
-import { validateEventNote, type EventNote } from "../../shared/event-space.ts";
-import { checkEventPlanAccess } from "../../shared/event-templates.ts";
+import { validateEventNote, type EventNote } from "../../../../shared/event-space.ts";
+import { checkEventPlanAccess } from "../../../../shared/event-templates.ts";
 import {
   mergeSnapshot,
   validateSnapshot,
   portableUuid,
   type ProfileImportReceipt,
-} from "../../shared/portable.ts";
+} from "../../../../shared/portable.ts";
 import {
   defaultConfig,
   requireModule,
   type CommunityConfig,
-} from "../../shared/community.ts";
+} from "../../../../shared/community.ts";
 import {
   emptyFeatures,
   validateProfile,
@@ -18,8 +18,8 @@ import {
   type FeatureState,
   type Registration,
   type ImportPreview,
-} from "../../shared/features.ts";
-import { csvSnapshot } from "../../shared/luma.ts";
+} from "../../../../shared/features.ts";
+import { csvSnapshot } from "../../../../shared/luma.ts";
 import type { Platform } from "./contracts.ts";
 type Stored = Omit<FeatureState, "registrations"> & {
   registrations: (Registration & { sourceGuestId?: string })[];

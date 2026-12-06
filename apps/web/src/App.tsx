@@ -1,5 +1,5 @@
-import { eventTemplateIds, eventTemplates } from "../shared/event-templates.ts";
-import { appearanceIds, appearances } from "../shared/appearance.ts";
+import { eventTemplateIds, eventTemplates } from "../../../shared/event-templates.ts";
+import { appearanceIds, appearances } from "../../../shared/appearance.ts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   defaultConfig,
@@ -10,7 +10,7 @@ import {
   toggleModule,
   validateConfig,
   type CommunityConfig,
-} from "../shared/community.ts";
+} from "../../../shared/community.ts";
 import type { Access, Platform, SiteState } from "./platform/contracts.ts";
 import { CommunityTools } from "./CommunityTools.tsx";
 

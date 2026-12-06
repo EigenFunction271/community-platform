@@ -5,9 +5,9 @@ import {
   eventTemplates,
   eventToolIds,
   type EventTemplateId,
-} from "../shared/event-templates.ts";
-import type { EventInput, EventRecord } from "../shared/features.ts";
-import type { CommunityConfig } from "../shared/community.ts";
+} from "../../../shared/event-templates.ts";
+import type { EventInput, EventRecord } from "../../../shared/features.ts";
+import type { CommunityConfig } from "../../../shared/community.ts";
 export function EventPlanFields({
   event,
   config,

@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
 import { spawn } from "node:child_process";
-const s = JSON.parse(readFileSync(".setup/supabase-status.json", "utf8"));
+const root = new URL("..", import.meta.url);
+const s = JSON.parse(
+  readFileSync(new URL(".setup/supabase-status.json", root), "utf8"),
+);
 if (s.API_URL !== "http://127.0.0.1:55321")
   throw new Error("Expected the isolated community-platform Supabase stack.");
 const child = spawn(
@@ -18,6 +21,7 @@ const child = spawn(
   ],
   {
     stdio: "inherit",
+    cwd: new URL("apps/web/", root),
     env: {
       ...process.env,
       VITE_PLATFORM_PRESET: "supabase",

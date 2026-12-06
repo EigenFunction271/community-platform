@@ -4,12 +4,12 @@ import type {
   EventNote,
   EventNotePage,
   EventNoteQuery,
-} from "../../shared/event-space.ts";
+} from "../../../../shared/event-space.ts";
 import type {
   ProfileImportRequest,
   ProfileImportReceipt,
-} from "../../shared/portable.ts";
-import type { CommunityConfig } from "../../shared/community.ts";
+} from "../../../../shared/portable.ts";
+import type { CommunityConfig } from "../../../../shared/community.ts";
 import type {
   FeatureQuery,
   FeatureState,
@@ -17,7 +17,7 @@ import type {
   FeatureResult,
   ImportPreview,
   ImportReceipt,
-} from "../../shared/features.ts";
+} from "../../../../shared/features.ts";
 
 export type SiteState = {
   config: CommunityConfig;

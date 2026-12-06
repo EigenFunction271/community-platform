@@ -8,25 +8,20 @@
   },
   "scripts": {
     "predev": "node scripts/doctor.ts --json",
-    "dev": "vite --host 127.0.0.1",
+    "dev": "npm run dev -w @openforum/web",
     "prebuild": "node scripts/doctor.ts --json",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && npm run build -w @openforum/web",
     "check": "tsc --noEmit",
     "test": "vitest run",
-    "test:browser": "playwright test",
-    "test:supabase": "playwright test -c playwright.supabase.config.ts",
+    "test:browser": "playwright test -c apps/web/playwright.config.ts",
+    "test:supabase": "playwright test -c apps/web/playwright.supabase.config.ts",
     "test:sql": "node scripts/test-sql.ts",
     "setup": "node scripts/setup.ts",
     "setup:status": "node scripts/doctor.ts",
     "doctor": "node scripts/doctor.ts",
     "verify:setup": "node scripts/verify-setup.ts",
     "bootstrap:secret": "node scripts/bootstrap-secret.ts",
-    "preview": "vite preview --host 127.0.0.1"
-  },
-  "dependencies": {
-    "@supabase/supabase-js": "2.120.0",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "preview": "npm run preview -w @openforum/web"
   },
   "devDependencies": {
     "@playwright/test": "1.58.2",
@@ -41,5 +36,9 @@
   "overrides": {
     "ws": "8.23.0"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
 }

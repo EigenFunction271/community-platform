@@ -12,9 +12,9 @@ import {
   type FeatureState,
   type ImportPreview,
   type ProfileInput,
-} from "../shared/features.ts";
+} from "../../../shared/features.ts";
 import type { Platform } from "./platform/contracts.ts";
-import type { CommunityConfig } from "../shared/community.ts";
+import type { CommunityConfig } from "../../../shared/community.ts";
 
 export function CommunityTools({
   platform,

@@ -1,4 +1,4 @@
-import { validateConfig } from "../../shared/community.ts";
+import { validateConfig } from "../../../../shared/community.ts";
 import type { Platform, SiteState } from "./contracts.ts";
 import { previewFeatures } from "./preview-features.ts";
 

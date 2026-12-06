@@ -8,13 +8,16 @@ import { randomBytes, createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
-const s = JSON.parse(readFileSync(".setup/supabase-status.json", "utf8"));
+const root = new URL("../../../../", import.meta.url);
+const s = JSON.parse(
+  readFileSync(new URL(".setup/supabase-status.json", root), "utf8"),
+);
 if (
   s.API_URL !== "http://127.0.0.1:55321" ||
   !["127.0.0.1", "localhost"].includes(new URL(s.DB_URL).hostname)
 )
   throw new Error("Test only against the isolated local stack.");
-const statePath = ".setup/supabase-e2e.json";
+const statePath = new URL(".setup/supabase-e2e.json", root);
 const state: { secret: string; owner: string } = existsSync(statePath)
   ? JSON.parse(readFileSync(statePath, "utf8"))
   : {
@@ -339,7 +342,7 @@ test("Supabase email sign-in, owner setup, profiles, events, and reviewed Luma C
     })
     .click();
   const portableJson = readFileSync(
-    "tests/fixtures/malaysian-ai-profile-v1.json",
+    new URL("tests/fixtures/malaysian-ai-profile-v1.json", root),
     "utf8",
   );
   const incoming = JSON.parse(portableJson);
