@@ -6,6 +6,8 @@ import {
 } from "@react-router/dev/routes";
 
 export default [
+  // Server-only resource route. Phase 3 serves the install's did:web document.
+  route(".well-known/did.json", "routes/did.ts"),
   layout("routes/community.tsx", [
     index("routes/home.tsx"),
     route("setup", "routes/setup.tsx"),

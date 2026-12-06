@@ -102,7 +102,10 @@ test("profile answers keep their question after the organizer changes the form",
     ),
   ).toBe(true);
 });
-test("routes have their own URLs", async ({ page }) => {
+test("routes have their own URLs and server routes answer", async ({
+  page,
+  request,
+}) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/setup$/);
   await page.getByRole("link", { name: "Members", exact: true }).click();
@@ -111,4 +114,7 @@ test("routes have their own URLs", async ({ page }) => {
   await expect(
     page.getByRole("link", { name: "Membership review", exact: true }),
   ).toHaveAttribute("aria-current", "page");
+  const did = await request.get("/.well-known/did.json");
+  expect(did.status()).toBe(404);
+  expect(did.headers()["content-type"]).toContain("application/json");
 });
