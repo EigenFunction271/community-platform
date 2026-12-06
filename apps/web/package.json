@@ -9,6 +9,9 @@
     "preview": "vite preview --host 127.0.0.1"
   },
   "dependencies": {
+    "@openforum/core": "0.1.0",
+    "@openforum/event-spaces": "0.1.0",
+    "@openforum/events": "0.1.0",
     "@supabase/supabase-js": "2.120.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"

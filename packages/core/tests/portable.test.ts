@@ -1,13 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
-import { emptyProfile } from "../shared/features.ts";
 import {
+  emptyProfile,
   mergeSnapshot,
   parseSnapshot,
   selectSnapshot,
   validateSnapshot,
   type ProfileSnapshot,
-} from "../shared/portable.ts";
+} from "../src/index.ts";
 const snapshot: ProfileSnapshot = {
   format: "community-member-profile",
   version: 1,

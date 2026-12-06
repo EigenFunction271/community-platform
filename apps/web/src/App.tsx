@@ -1,16 +1,20 @@
-import { eventTemplateIds, eventTemplates } from "../../../shared/event-templates.ts";
-import { appearanceIds, appearances } from "../../../shared/appearance.ts";
+import { eventTemplateIds, eventTemplates } from "@openforum/events";
 import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  appearanceIds,
+  appearances,
+  selectTemplate,
+  templates,
+  type CommunityConfig,
+} from "@openforum/core";
 import {
   defaultConfig,
   moduleIds,
   modules,
-  selectTemplate,
-  templates,
+  registry,
   toggleModule,
   validateConfig,
-  type CommunityConfig,
-} from "../../../shared/community.ts";
+} from "./modules.ts";
 import type { Access, Platform, SiteState } from "./platform/contracts.ts";
 import { CommunityTools } from "./CommunityTools.tsx";
 
@@ -816,8 +820,9 @@ export function App({
                     <div>
                       <dt>Selected modules</dt>
                       <dd>
-                        {config.modules
-                          .map((m) => modules[m].title)
+                        {registry
+                          .enabled(config)
+                          .map((m) => m.title)
                           .join(", ") || "Core only"}
                       </dd>
                     </div>

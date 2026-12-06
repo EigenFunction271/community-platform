@@ -1,10 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { csvSnapshot, fetchLumaSnapshot, parseCsv } from "../shared/luma.ts";
+import { validateProfile } from "@openforum/core";
 import {
-  validateProfile,
-  validateEvent,
-  emptyEvent,
-} from "../shared/features.ts";
+  csvSnapshot,
+  fetchLumaSnapshot,
+  parseCsv,
+} from "../src/adapters/luma/index.ts";
+import { validateEvent, emptyEvent } from "../src/index.ts";
 describe("Luma import boundary", () => {
   it("parses quoted fields, stable IDs, and distinct source check-in", () => {
     const s = csvSnapshot(

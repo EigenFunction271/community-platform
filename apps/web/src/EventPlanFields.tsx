@@ -4,10 +4,11 @@ import {
   eventTemplateIds,
   eventTemplates,
   eventToolIds,
+  type EventInput,
+  type EventRecord,
   type EventTemplateId,
-} from "../../../shared/event-templates.ts";
-import type { EventInput, EventRecord } from "../../../shared/features.ts";
-import type { CommunityConfig } from "../../../shared/community.ts";
+} from "@openforum/events";
+import type { CommunityConfig } from "@openforum/core";
 export function EventPlanFields({
   event,
   config,

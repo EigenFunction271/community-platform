@@ -1,10 +1,5 @@
-import {
-  record,
-  text,
-  revision,
-  validLink,
-  type EventRecord,
-} from "./features.ts";
+import { record, text, revision, validLink } from "@openforum/core";
+import type { EventRecord } from "@openforum/events";
 export const noteKinds = ["project", "reading", "feedback"] as const;
 export type NoteKind = (typeof noteKinds)[number];
 export const noteAudiences = [

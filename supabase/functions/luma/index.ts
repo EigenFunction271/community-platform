@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
-import { fetchLumaSnapshot } from "../../../shared/luma.ts";
+import { fetchLumaSnapshot } from "@openforum/events/adapters/luma";
 
 Deno.serve(async (request: Request) => {
   const allowed = Deno.env.get("COMMUNITY_ALLOWED_ORIGIN");

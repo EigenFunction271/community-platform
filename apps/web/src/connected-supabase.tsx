@@ -1,4 +1,4 @@
-import { defaultConfig } from "../../../shared/community.ts";
+import { defaultConfig } from "./modules.ts";
 import { supabasePlatform } from "./platform/supabase.ts";
 import { App } from "./App.tsx";
 const platform = supabasePlatform(

@@ -1,10 +1,31 @@
-import {
-  record,
-  text,
-  validateEvent,
-  type LumaGuest,
-  type LumaSnapshot,
-} from "./features.ts";
+import { record, text } from "@openforum/core";
+import { validateEvent, type EventInput } from "../../events.ts";
+export type LumaGuest = {
+  sourceGuestId: string;
+  name: string;
+  email: string | null;
+  status: string;
+  sourceCheckedIn: boolean;
+};
+export type LumaSnapshot = {
+  sourceEventId: string;
+  calendarId: string | null;
+  event: EventInput | null;
+  guests: LumaGuest[];
+  complete: boolean;
+  origin: "csv" | "api";
+};
+export type ImportPreview = {
+  id: string;
+  eventId: string | null;
+  sourceEventId: string;
+  count: number;
+  guests: LumaGuest[];
+  complete: boolean;
+  expiresAt: number;
+  applied: boolean;
+};
+export type ImportReceipt = { id: string; count: number; eventId: string };
 export const MAX_LUMA_GUESTS = 200;
 export const MAX_CSV_BYTES = 300_000;
 const statuses = [

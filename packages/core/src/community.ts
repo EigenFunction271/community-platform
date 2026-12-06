@@ -1,22 +1,13 @@
-import { eventTemplateIds, type EventTemplateId } from "./event-templates.ts";
 import { appearanceIds, type AppearanceId } from "./appearance.ts";
+import type { ModuleRegistry } from "./modules.ts";
 export const presets = ["supabase"] as const;
 export type Preset = (typeof presets)[number];
-export const moduleIds = [
-  "profiles",
-  "events",
-  "projects",
-  "email",
-  "profile-exchange",
-  "sessions",
-  "readings",
-  "feedback",
-] as const;
-export type ModuleId = (typeof moduleIds)[number];
 export type CommunityConfig = {
   version: 1;
   appearance?: AppearanceId;
-  eventTemplates?: EventTemplateId[];
+  // ponytail: owned and validated by the @openforum/events manifest; typed
+  // here until community config is split per module.
+  eventTemplates?: string[];
   preset: Preset;
   template: "meetup-show-and-tell" | "build-group";
   name: string;
@@ -26,69 +17,29 @@ export type CommunityConfig = {
   accent: string;
   membership: "open" | "approval" | "invite";
   profileQuestions: string[];
-  modules: ModuleId[];
+  modules: string[];
 };
-export const modules: Record<
-  ModuleId,
-  { title: string; description: string; dependsOn: ModuleId[]; stage: string }
-> = {
-  profiles: {
-    title: "Member profiles",
-    description: "Community questions and member-controlled public pages.",
-    dependsOn: [],
-    stage: "Private drafts and selected public fields",
-  },
-  events: {
-    title: "Events and participation",
-    description: "Sessions, check-in, and confirmed contributions.",
-    dependsOn: [],
-    stage: "Event publishing, attendance, and Luma imports",
-  },
-  projects: {
-    title: "Projects",
-    description: "Keep projects, demos, and requests for help with events.",
-    dependsOn: ["profiles"],
-    stage: "Event projects, demo links, and repository links",
-  },
-  email: {
-    title: "Community email",
-    description: "Reviewed invitations and list preferences.",
-    dependsOn: [],
-    stage: "Delivery is not connected",
-  },
-  sessions: {
-    title: "Linked sessions",
-    description: "Connect preparation, build, demo, and follow-up sessions.",
-    dependsOn: ["events"],
-    stage: "Related sessions with separate access rules",
-  },
-  readings: {
-    title: "Readings and shared notes",
-    description:
-      "Keep papers, exercises, links, and discussion questions with an event.",
-    dependsOn: ["events"],
-    stage: "Organizer-curated event resources",
-  },
-  feedback: {
-    title: "Event feedback",
-    description:
-      "Keep feedback private, send it to organizers, or share it by choice.",
-    dependsOn: ["events"],
-    stage: "Member-controlled feedback audiences",
-  },
-  "profile-exchange": {
-    title: "Profile exchange",
-    description: "Member-selected profile snapshots between communities.",
-    dependsOn: ["profiles"],
-    stage: "Selected-field JSON export and private snapshot import",
-  },
-};
+/** Config fields owned by core. Module manifests may add more. */
+export const configFields = [
+  "version",
+  "preset",
+  "template",
+  "name",
+  "description",
+  "language",
+  "timezone",
+  "accent",
+  "membership",
+  "profileQuestions",
+  "modules",
+  "appearance",
+] as const;
 export const templates: Record<
   CommunityConfig["template"],
   {
     title: string;
     description: string;
-    modules: ModuleId[];
+    modules: string[];
     questions: string[];
   }
 > = {
@@ -115,11 +66,14 @@ export const templates: Record<
     ],
   },
 };
-export function defaultConfig(): CommunityConfig {
+export function defaultConfig(registry: ModuleRegistry): CommunityConfig {
   return {
+    ...Object.assign(
+      {},
+      ...registry.manifests.map((m) => m.settings?.defaults?.() ?? {}),
+    ),
     version: 1,
     appearance: "highlands",
-    eventTemplates: [...eventTemplateIds],
     preset: "supabase",
     template: "meetup-show-and-tell",
     name: "Our builder community",
@@ -138,22 +92,14 @@ function object(value: unknown): Record<string, unknown> {
     throw new Error("Expected a settings object.");
   return value as Record<string, unknown>;
 }
-export function validateConfig(value: unknown): CommunityConfig {
+export function validateConfig(
+  value: unknown,
+  registry: ModuleRegistry,
+): CommunityConfig {
   const c = object(value);
-  const keys = [
-    "version",
-    "preset",
-    "template",
-    "name",
-    "description",
-    "language",
-    "timezone",
-    "accent",
-    "membership",
-    "profileQuestions",
-    "modules",
-    "eventTemplates",
-    "appearance",
+  const keys: string[] = [
+    ...configFields,
+    ...registry.manifests.flatMap((m) => m.settings?.keys ?? []),
   ];
   if (Object.keys(c).some((key) => !keys.includes(key)))
     throw new Error("Unknown settings field.");
@@ -194,38 +140,34 @@ export function validateConfig(value: unknown): CommunityConfig {
     )
   )
     throw new Error("Use up to 12 profile questions of 160 characters each.");
+  const { ids, modules } = registry;
   if (
     !Array.isArray(c.modules) ||
-    c.modules.length > moduleIds.length ||
-    c.modules.some((id) => !moduleIds.includes(id)) ||
+    c.modules.length > ids.length ||
+    c.modules.some((id) => !ids.includes(id)) ||
     new Set(c.modules).size !== c.modules.length
   )
     throw new Error("Choose valid modules without duplicates.");
-  if (
-    c.eventTemplates !== undefined &&
-    (!Array.isArray(c.eventTemplates) ||
-      c.eventTemplates.length > eventTemplateIds.length ||
-      c.eventTemplates.some((id) => !eventTemplateIds.includes(id)) ||
-      new Set(c.eventTemplates).size !== c.eventTemplates.length)
-  )
-    throw new Error("Choose supported event templates without duplicates.");
-  for (const id of c.modules as ModuleId[])
+  const settings = registry.manifests.map(
+    (m) => m.settings?.validate?.(c) ?? {},
+  );
+  for (const id of c.modules as string[])
     for (const dependency of modules[id].dependsOn) {
       if (!c.modules.includes(dependency))
         throw new Error(
           `${modules[id].title} needs ${modules[dependency].title}.`,
         );
     }
-  return {
-    ...c,
-    name: (c.name as string).trim(),
-    description: (c.description as string).trim(),
-    profileQuestions: c.profileQuestions.map((q) => (q as string).trim()),
-    modules: [...c.modules],
-    ...(c.eventTemplates !== undefined
-      ? { eventTemplates: [...(c.eventTemplates as EventTemplateId[])] }
-      : {}),
-  } as CommunityConfig;
+  return Object.assign(
+    {
+      ...c,
+      name: (c.name as string).trim(),
+      description: (c.description as string).trim(),
+      profileQuestions: c.profileQuestions.map((q) => (q as string).trim()),
+      modules: [...c.modules],
+    },
+    ...settings,
+  ) as CommunityConfig;
 }
 export function selectTemplate(
   c: CommunityConfig,
@@ -240,8 +182,9 @@ export function selectTemplate(
 }
 export function toggleModule(
   c: CommunityConfig,
-  id: ModuleId,
+  id: string,
   enabled: boolean,
+  { ids, modules }: ModuleRegistry,
 ): CommunityConfig {
   const next = new Set(c.modules);
   if (enabled) {
@@ -249,11 +192,11 @@ export function toggleModule(
     for (const dep of modules[id].dependsOn) next.add(dep);
   } else {
     next.delete(id);
-    for (const child of moduleIds)
+    for (const child of ids)
       if (modules[child].dependsOn.includes(id)) next.delete(child);
   }
-  return { ...c, modules: moduleIds.filter((id) => next.has(id)) };
+  return { ...c, modules: ids.filter((id) => next.has(id)) };
 }
-export function requireModule(c: CommunityConfig, id: ModuleId) {
+export function requireModule(c: CommunityConfig, id: string) {
   if (!c.modules.includes(id)) throw new Error("This module is disabled.");
 }

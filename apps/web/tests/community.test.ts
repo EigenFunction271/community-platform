@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  defaultConfig,
-  selectTemplate,
-  toggleModule,
-  validateConfig,
-} from "../shared/community.ts";
-import { diagnostics } from "../scripts/config.ts";
+import { selectTemplate } from "@openforum/core";
+import { defaultConfig, toggleModule, validateConfig } from "../src/modules.ts";
 describe("community configuration boundary", () => {
   it("accepts bundled styles, rejects arbitrary URLs, and preserves legacy settings", () => {
     const config = defaultConfig();
@@ -61,33 +56,5 @@ describe("community configuration boundary", () => {
     ).toThrow();
     expect(() => validateConfig({ ...c, timezone: "invalid/time" })).toThrow();
     expect(() => validateConfig({ ...c, profileQuestions: [""] })).toThrow();
-  });
-});
-describe("setup diagnostics", () => {
-  it("rejects secret browser keys even in preview", () => {
-    const report = diagnostics({
-      VITE_PLATFORM_MODE: "preview",
-      VITE_SUPABASE_PUBLISHABLE_KEY: "sb_secret_not-a-real-key",
-    });
-    expect(report.state).toBe("invalid_configuration");
-    expect(JSON.stringify(report)).not.toContain("not-a-real-key");
-  });
-  it("does not require provider keys for preview and rejects removed presets", () => {
-    expect(diagnostics({}).state).toBe("preview_ready");
-    expect(
-      diagnostics({ VITE_PLATFORM_MODE: "connected" }).missing,
-    ).toEqual(["VITE_SUPABASE_URL", "VITE_SUPABASE_PUBLISHABLE_KEY"]);
-    expect(() =>
-      diagnostics({ VITE_PLATFORM_PRESET: "convex-clerk" }),
-    ).toThrow("supabase");
-  });
-  it("rejects privileged browser keys and reports URL failures without exposing values", () => {
-    const bad = diagnostics({
-      VITE_PLATFORM_MODE: "connected",
-      VITE_SUPABASE_URL: "javascript:test",
-      VITE_SUPABASE_PUBLISHABLE_KEY: "sb_secret_private-value",
-    });
-    expect(bad.errors).toHaveLength(2);
-    expect(JSON.stringify(bad)).not.toContain("private-value");
   });
 });

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Platform } from "./platform/contracts.ts";
-import type { CommunityConfig } from "../../../shared/community.ts";
-import { eventTemplates, emptyEventPlan } from "../../../shared/event-templates.ts";
+import type { CommunityConfig } from "@openforum/core";
+import { eventTemplates, emptyEventPlan } from "@openforum/events";
 import {
   emptyEventNote,
   validateEventNote,
@@ -13,7 +13,7 @@ import {
   type EventNoteQuery,
   type EventSpace,
   type EventNote,
-} from "../../../shared/event-space.ts";
+} from "@openforum/event-spaces";
 const titles = {
   project: "Projects and demos",
   reading: "Readings and notes",

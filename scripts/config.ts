@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { presets, type Preset } from "../shared/community.ts";
+import { presets, type Preset } from "@openforum/core";
 
 export function envFile(directory = process.cwd()): Record<string, string> {
   let text = "";

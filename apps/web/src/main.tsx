@@ -1,6 +1,7 @@
 import { StrictMode, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import { defaultConfig, presets, type Preset } from "../../../shared/community.ts";
+import { presets, type Preset } from "@openforum/core";
+import { defaultConfig } from "./modules.ts";
 import { previewPlatform } from "./platform/preview.ts";
 import { App } from "./App.tsx";
 import "./style.css";

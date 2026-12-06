@@ -1,0 +1,13 @@
+{
+  "name": "@openforum/event-spaces",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@openforum/core": "0.1.0",
+    "@openforum/events": "0.1.0"
+  }
+}

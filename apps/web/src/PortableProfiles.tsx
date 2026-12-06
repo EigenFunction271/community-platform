@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import type { Platform } from "./platform/contracts.ts";
-import type { CommunityConfig } from "../../../shared/community.ts";
-import type { ProfileInput } from "../../../shared/features.ts";
 import {
+  type CommunityConfig,
+  type ProfileInput,
   MAX_SNAPSHOT_BYTES,
   PORTABLE_FORMAT,
   mergeSnapshot,
@@ -14,7 +14,7 @@ import {
   type ProfileSnapshot,
   type ProfileImportRequest,
   type ProfileImportReceipt,
-} from "../../../shared/portable.ts";
+} from "@openforum/core";
 const labels: Record<PortableField, string> = {
   displayName: "Display name",
   bio: "Biography",

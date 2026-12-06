@@ -1,0 +1,13 @@
+{
+  "name": "@openforum/events",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./adapters/luma": "./src/adapters/luma/index.ts"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@openforum/core": "0.1.0"
+  }
+}

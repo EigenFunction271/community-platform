@@ -3,18 +3,19 @@ import { EventWorkspace } from "./EventWorkspace.tsx";
 import { PortableProfiles } from "./PortableProfiles.tsx";
 import { useCallback, useEffect, useState } from "react";
 import {
-  emptyEvent,
-  emptyFeatures,
   emptyProfile,
+  type CommunityConfig,
+  type ProfileInput,
+} from "@openforum/core";
+import { emptyEvent, type EventInput } from "@openforum/events";
+import type { ImportPreview } from "@openforum/events/adapters/luma";
+import {
+  emptyFeatures,
   emptyQuery,
-  type EventInput,
   type FeatureQuery,
   type FeatureState,
-  type ImportPreview,
-  type ProfileInput,
-} from "../../../shared/features.ts";
+} from "./platform/features.ts";
 import type { Platform } from "./platform/contracts.ts";
-import type { CommunityConfig } from "../../../shared/community.ts";
 
 export function CommunityTools({
   platform,

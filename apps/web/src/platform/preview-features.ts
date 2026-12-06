@@ -1,25 +1,21 @@
-import { validateEventNote, type EventNote } from "../../../../shared/event-space.ts";
-import { checkEventPlanAccess } from "../../../../shared/event-templates.ts";
+import { validateEventNote, type EventNote } from "@openforum/event-spaces";
+import {
+  checkEventPlanAccess,
+  validateEvent,
+  type Registration,
+} from "@openforum/events";
+import { csvSnapshot, type ImportPreview } from "@openforum/events/adapters/luma";
 import {
   mergeSnapshot,
+  requireModule,
+  validateProfile,
   validateSnapshot,
   portableUuid,
-  type ProfileImportReceipt,
-} from "../../../../shared/portable.ts";
-import {
-  defaultConfig,
-  requireModule,
   type CommunityConfig,
-} from "../../../../shared/community.ts";
-import {
-  emptyFeatures,
-  validateProfile,
-  validateEvent,
-  type FeatureState,
-  type Registration,
-  type ImportPreview,
-} from "../../../../shared/features.ts";
-import { csvSnapshot } from "../../../../shared/luma.ts";
+  type ProfileImportReceipt,
+} from "@openforum/core";
+import { defaultConfig } from "../modules.ts";
+import { emptyFeatures, type FeatureState } from "./features.ts";
 import type { Platform } from "./contracts.ts";
 type Stored = Omit<FeatureState, "registrations"> & {
   registrations: (Registration & { sourceGuestId?: string })[];

@@ -1,4 +1,4 @@
-import type { EventInput } from "./features.ts";
+import type { EventInput } from "./events.ts";
 export const eventTemplateIds = [
   "build-demo",
   "paper-club",
@@ -183,7 +183,7 @@ export function checkEventPlanAccess(
   plan: EventPlan | undefined,
   previous: EventPlan | undefined,
   modules: readonly string[],
-  enabledTemplates: readonly EventTemplateId[] = eventTemplateIds,
+  enabledTemplates: readonly string[] = eventTemplateIds,
 ) {
   if (!plan) return;
   if (

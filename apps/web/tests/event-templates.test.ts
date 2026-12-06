@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { defaultConfig, toggleModule, validateConfig } from '../shared/community.ts';
-import { emptyEvent, validateEvent } from '../shared/features.ts';
-import { applyEventTemplate, emptyEventPlan, eventTemplateIds, eventTemplates, validateEventPlan } from '../shared/event-templates.ts';
-import { emptyEventNote, noteAudiences, validateEventNote } from '../shared/event-space.ts';
+import { defaultConfig, toggleModule, validateConfig } from '../src/modules.ts';
+import { applyEventTemplate, emptyEvent, emptyEventPlan, eventTemplateIds, eventTemplates, validateEvent, validateEventPlan } from '@openforum/events';
+import { emptyEventNote, noteAudiences, validateEventNote } from '@openforum/event-spaces';
 
 function event() {
   return { ...emptyEvent(), id: 'event-a', title: 'Community build session', startsAt: '2026-12-10T10:00:00Z', endsAt: '2026-12-10T12:00:00Z', registrationUrl: 'https://example.test/register', revision: 3 };

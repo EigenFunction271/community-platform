@@ -2,20 +2,17 @@ import type {
   EventSpace,
   EventNote,
   EventNotePage,
-} from "../../../../shared/event-space.ts";
-import {
-  validateSnapshot,
-  type ProfileImportReceipt,
-} from "../../../../shared/portable.ts";
+} from "@openforum/event-spaces";
+import { validateSnapshot, type ProfileImportReceipt } from "@openforum/core";
 import { createClient } from "@supabase/supabase-js";
-import { validateConfig } from "../../../../shared/community.ts";
+import { validateConfig } from "../modules.ts";
 import type { Access, Platform, SiteState } from "./contracts.ts";
-import type {
-  FeatureState,
-  ImportPreview,
-  ImportReceipt,
-} from "../../../../shared/features.ts";
-import { csvSnapshot } from "../../../../shared/luma.ts";
+import type { FeatureState } from "./features.ts";
+import {
+  csvSnapshot,
+  type ImportPreview,
+  type ImportReceipt,
+} from "@openforum/events/adapters/luma";
 
 export function supabasePlatform(url: string, key: string): Platform {
   const client = createClient(url, key, {

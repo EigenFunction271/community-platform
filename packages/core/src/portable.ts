@@ -1,12 +1,5 @@
-import {
-  emptyProfile,
-  record,
-  revision,
-  text,
-  validLink,
-  validateProfile,
-  type ProfileInput,
-} from "./features.ts";
+import { emptyProfile, validateProfile, type ProfileInput } from "./members.ts";
+import { record, revision, text, validLink } from "./validation.ts";
 
 export const PORTABLE_FORMAT = "community-member-profile";
 export const MAX_SNAPSHOT_BYTES = 32_000;

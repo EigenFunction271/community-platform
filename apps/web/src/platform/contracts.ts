@@ -4,20 +4,22 @@ import type {
   EventNote,
   EventNotePage,
   EventNoteQuery,
-} from "../../../../shared/event-space.ts";
+} from "@openforum/event-spaces";
 import type {
+  CommunityConfig,
   ProfileImportRequest,
   ProfileImportReceipt,
-} from "../../../../shared/portable.ts";
-import type { CommunityConfig } from "../../../../shared/community.ts";
+} from "@openforum/core";
+import type {
+  ImportPreview,
+  ImportReceipt,
+} from "@openforum/events/adapters/luma";
 import type {
   FeatureQuery,
   FeatureState,
   FeatureCommand,
   FeatureResult,
-  ImportPreview,
-  ImportReceipt,
-} from "../../../../shared/features.ts";
+} from "./features.ts";
 
 export type SiteState = {
   config: CommunityConfig;

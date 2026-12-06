@@ -16,9 +16,10 @@
     "apps/web/src",
     "apps/web/tests",
     "apps/web/*.ts",
-    "shared",
     "scripts",
     "tests",
+    "packages/*/src",
+    "packages/*/tests",
     "vitest.config.ts"
   ]
 }
