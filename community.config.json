@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "preset": "supabase",
+  "name": "Our builder community",
+  "description": "A local place to make useful things, share work, and help each other.",
+  "template": "meetup-show-and-tell",
+  "membership": "open",
+  "language": "en",
+  "timezone": "Asia/Kuala_Lumpur",
+  "accent": "#17614a",
+  "modules": [
+    "profiles",
+    "events",
+    "projects"
+  ],
+  "profileQuestions": [
+    "What are you working on?",
+    "What can you help with?",
+    "What help do you need?"
+  ],
+  "eventTemplates": [
+    "build-demo",
+    "paper-club",
+    "creative-jam",
+    "workshop",
+    "hackathon",
+    "social"
+  ]
+}

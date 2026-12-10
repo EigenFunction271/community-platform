@@ -20,6 +20,15 @@ import {
 import type { Platform } from "./platform/contracts.ts";
 
 type ToolsView = "profile" | "events" | "members" | "directory";
+/** Up to two initials for an avatar circle. */
+export const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase() || "?";
 /** Renders a tools view for a route, with the community layout's state. */
 export function ToolsRoute({
   view,
@@ -428,8 +437,13 @@ export function CommunityTools({
           </p>
           <div className="directory-grid">
             {data.profiles.map((p) => (
-              <article className="tool-panel" key={p.id}>
-                <h2>{p.displayName}</h2>
+              <article className="tool-panel member-card" key={p.id}>
+                <header className="member-head">
+                  <span className="avatar" aria-hidden="true">
+                    {initials(p.displayName)}
+                  </span>
+                  <h2>{p.displayName}</h2>
+                </header>
                 {p.bio && <p>{p.bio}</p>}
                 {p.website && (
                   <p>
@@ -762,23 +776,25 @@ export function CommunityTools({
                   </form>
                 </details>
               )}
-              <div className="directory-grid">
+              <div className="event-list">
                 {data.events.map((e) => (
-                  <article className="tool-panel" key={e.id}>
-                    <h2>{e.title}</h2>
-                    {e.plan?.topic && <p>{e.plan.topic}</p>}
-                    <button
-                      className="button secondary"
-                      onClick={() => {
-                        setNotice("");
-                        setError("");
-                        openWorkspace(e.id);
-                      }}
-                    >
-                      Open event space
-                    </button>
-                    <p>{e.description}</p>
-                    <p>
+                  <article className="event-card" key={e.id}>
+                    <time className="event-date" dateTime={e.startsAt}>
+                      <span>
+                        {new Intl.DateTimeFormat(config.language, {
+                          month: "short",
+                          timeZone: e.timezone,
+                        }).format(new Date(e.startsAt))}
+                      </span>
+                      <strong>
+                        {new Intl.DateTimeFormat(config.language, {
+                          day: "numeric",
+                          timeZone: e.timezone,
+                        }).format(new Date(e.startsAt))}
+                      </strong>
+                    </time>
+                    <div className="event-body">
+                    <p className="event-when">
                       {new Intl.DateTimeFormat(config.language, {
                         dateStyle: "medium",
                         timeStyle: "short",
@@ -786,11 +802,27 @@ export function CommunityTools({
                       }).format(new Date(e.startsAt))}{" "}
                       · {e.timezone}
                     </p>
-                    <p>{e.location}</p>
-                    <small>
-                      {e.lifecycle} · {e.visibility} ·{" "}
-                      {e.published ? "Published" : "Draft"}
+                    <h2>{e.title}</h2>
+                    {e.plan?.topic && <p className="event-topic">{e.plan.topic}</p>}
+                    {e.location && <p className="event-where">{e.location}</p>}
+                    {e.description && <p>{e.description}</p>}
+                    <small className="event-status">
+                      <span>{e.lifecycle}</span>
+                      <span>{e.visibility}</span>
+                      <span>{e.published ? "Published" : "Draft"}</span>
                     </small>
+                    <div className="tool-actions">
+                      <button
+                        className="button secondary"
+                        onClick={() => {
+                          setNotice("");
+                          setError("");
+                          openWorkspace(e.id);
+                        }}
+                      >
+                        Open event space
+                      </button>
+                    </div>
                     {e.sourceEventId ? (
                       <p>
                         {e.registrationUrl ? (
@@ -869,6 +901,7 @@ export function CommunityTools({
                         </button>
                       </div>
                     )}
+                    </div>
                   </article>
                 ))}
               </div>

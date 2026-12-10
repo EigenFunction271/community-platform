@@ -53,3 +53,40 @@ The wizard now separates six visual styles from community structure. Three gener
 - Before publication, the four existing commits and 104 historical paths were scanned for private local files and credential patterns. No matches were found. The repository had no issue or Actions run history at that check. Local environment files, test account state, and database data remain ignored.
 
 The owner selected the MIT license. This release publishes source and bundled assets. It does not deploy a community, move hosted data, or claim production readiness. Generated landscapes depict fictional scenes. Prompt provenance is in `image-provenance.md`.
+
+## Landing page removed, 2026-12-06
+
+The community home, the six visual styles, their cover images and the setup live preview are removed. `/` opens the first enabled member page. Settings saved with an `appearance` value still load: core drops the field. The database validator from `20261206052900_visual_appearance.sql` is unchanged and still accepts the old values, so no migration was needed.
+
+- `npm run check`, `npm test` (76), `npm run build` and all 7 preview browser tests passed. The setup test now checks that the saved template survives a reload and that **Open community** lands on `/events`.
+- Not run: `npm run test:sql` (no SQL changed) and the local Supabase browser tests.
+
+## Setup moved to community.config.json, 2026-12-06
+
+The browser setup wizard is replaced by `community.config.json`.
+
+- **Validate:** `npm run config:check` checks the file with the core validator.
+- **Publish:** `npm run config:apply` publishes it through the new service-role-only `community_apply_config` function, added in migration `20261206160000_config_file.sql`.
+- **Preview:** preview mode reads the file directly.
+- **Site setup:** a read-only list of modules and integrations. In connected mode it warns when the deployed file and the published settings differ.
+- **Browser tests:** they set their own settings through `apps/web/tests/browser/config.ts`.
+
+Results:
+
+- `npm run check` passed.
+- `npm test` passed, including a test that the committed file is valid.
+- `npm run build` passed.
+- All 7 preview browser tests passed.
+- `npm run test:sql` passed. New assertions: anonymous and owner sessions cannot apply, invalid files are rejected, the revision advances, and applied settings are published.
+- `config:apply` was checked against a local stub server for the RPC path and headers. An invalid file exits with an error.
+
+Not run:
+
+- The local Supabase browser test (`apps/web/tests/supabase/signin.spec.ts`). It now applies settings in SQL instead of through the wizard.
+- `config:apply` against a real Supabase project.
+
+## Engagement review, 2026-12-10
+
+Reviewed the package, React Router, file-config, engagement and chat-connector changes on `feat/engagement`. Added privacy, consent, replay, response-deadline and publication guards without changing previously applied migrations. The full findings and the reading of Claude's design intent are in [the review report](reviews/2026-12-10-engagement-review.md).
+
+TypeScript, 79 unit tests, 13 synthetic Deno connector tests, seven preview browser tests, production build, config validation, and the temporary Postgres suite passed. The SQL suite now exercises two concurrent config publications. Actual isolated local Supabase sign-in passed with private engagement persistence and sign-out clearing. Local Edge boot probes rejected unauthenticated or unconfigured requests. No real provider messages, LLM calls, hosted migrations, or production deployment were performed. Check-ins are manual and limited to one attempt per member per UTC week. Retention automation, delivery recovery and the signed v2 protocol remain unfinished.

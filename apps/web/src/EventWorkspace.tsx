@@ -196,7 +196,7 @@ export function EventWorkspace({
     !!space?.canContribute && (kind !== "reading" || space.owner);
   return (
     <section className="tool-panel event-workspace" aria-label="Event space">
-      <div className="tool-actions">
+      <div className="tool-actions workspace-close">
         <button
           className="text-button"
           disabled={busy}
@@ -218,52 +218,48 @@ export function EventWorkspace({
       )}
       {space && (
         <>
-          <h2>{space.event.title} · Event space</h2>
           {plan.template !== "custom" && (
-            <p>{eventTemplates[plan.template].title}</p>
+            <p className="event-kicker">{eventTemplates[plan.template].title}</p>
           )}
-          {plan.topic && (
-            <p>
-              <strong>Topic</strong>
-              <br />
-              {plan.topic}
-            </p>
-          )}
-          {plan.host && (
-            <p>
-              <strong>Host</strong>
-              <br />
-              {plan.host}
-            </p>
-          )}
-          {plan.cohosts.length > 0 && (
-            <p>
-              <strong>Cohosts</strong>
-              <br />
-              {plan.cohosts.join(", ")}
-            </p>
-          )}
-          {plan.audience && (
-            <p>
-              <strong>Who this is for</strong>
-              <br />
-              {plan.audience}
-            </p>
-          )}
-          {plan.prerequisites && (
-            <p>
-              <strong>Preparation</strong>
-              <br />
-              {plan.prerequisites}
-            </p>
-          )}
-          {plan.participation && (
-            <p>
-              <strong>What participants will do</strong>
-              <br />
-              {plan.participation}
-            </p>
-          )}
+          <h2>{space.event.title} · Event space</h2>
+          <dl className="event-meta">
+            {plan.topic && (
+              <div>
+                <dt>Topic</dt>
+                <dd>{plan.topic}</dd>
+              </div>
+            )}
+            {plan.host && (
+              <div>
+                <dt>Host</dt>
+                <dd>{plan.host}</dd>
+              </div>
+            )}
+            {plan.cohosts.length > 0 && (
+              <div>
+                <dt>Cohosts</dt>
+                <dd>{plan.cohosts.join(", ")}</dd>
+              </div>
+            )}
+            {plan.audience && (
+              <div>
+                <dt>Who this is for</dt>
+                <dd>{plan.audience}</dd>
+              </div>
+            )}
+            {plan.prerequisites && (
+              <div>
+                <dt>Preparation</dt>
+                <dd>{plan.prerequisites}</dd>
+              </div>
+            )}
+            {plan.participation && (
+              <div>
+                <dt>What participants will do</dt>
+                <dd>{plan.participation}</dd>
+              </div>
+            )}
+          </dl>
           {space.related.length > 0 && (
             <section className="related-sessions">
               <h3>Linked sessions</h3>
@@ -281,7 +277,7 @@ export function EventWorkspace({
               </div>
             </section>
           )}
-          <p>
+          <p className="field-hint">
             Keep useful work and discussion here before and after the event.
             Entries do not confirm attendance or grant a community role.
           </p>
@@ -292,7 +288,7 @@ export function EventWorkspace({
           ) : (
             <>
               <div
-                className="tool-actions"
+                className="tool-actions segmented"
                 role="group"
                 aria-label="Event tools"
               >

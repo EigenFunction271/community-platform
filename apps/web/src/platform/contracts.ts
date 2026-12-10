@@ -15,6 +15,10 @@ import type {
   ImportReceipt,
 } from "@openforum/events/adapters/luma";
 import type {
+  EngagementCommand,
+  EngagementState,
+} from "@openforum/engagement";
+import type {
   FeatureQuery,
   FeatureState,
   FeatureCommand,
@@ -36,11 +40,6 @@ export type Platform = {
   mode: "preview" | "connected";
   access(): Promise<Access>;
   load(): Promise<SiteState | null>;
-  save(
-    config: CommunityConfig,
-    revision: number,
-    publish: boolean,
-  ): Promise<SiteState>;
   bootstrap(secret: string): Promise<void>;
   signIn(email?: string): Promise<string | void>;
   signOut(): Promise<void>;
@@ -69,4 +68,10 @@ export type Platform = {
     hidden: boolean,
   ): Promise<void>;
   removeEventNote(id: string, revision: number): Promise<void>;
+  engagement(): Promise<EngagementState>;
+  engagementCommand(
+    command: EngagementCommand,
+  ): Promise<{ code?: string; stored?: number; dropped?: number }>;
+  /** Owner actions that call providers: an LLM, or the WhatsApp Cloud API. */
+  engagementAdmin(action: "summarize" | "send-checkin"): Promise<{ message: string }>;
 };

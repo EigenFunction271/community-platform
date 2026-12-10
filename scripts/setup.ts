@@ -70,8 +70,9 @@ try {
                   "schema_deployment",
                   "verified_sign_in",
                   "owner_bootstrap",
+                  "config_apply",
                 ]
-              : ["preview_wizard"],
+              : ["edit_community_config"],
           externalResourcesCreated: false,
         },
         null,

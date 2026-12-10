@@ -1,0 +1,6 @@
+{
+  "imports": {
+    "@openforum/core": "../../../packages/core/src/index.ts",
+    "@openforum/engagement": "../../../packages/engagement/src/index.ts"
+  }
+}

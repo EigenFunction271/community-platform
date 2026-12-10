@@ -8,6 +8,7 @@ import {
   ScrollRestoration,
   useRouteError,
 } from "react-router";
+import "./theme.css";
 import "./style.css";
 import "./tools.css";
 
@@ -17,7 +18,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <head>
         <meta charSet="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <meta name="theme-color" content="#17614a" />
+        <meta name="theme-color" content="#f6f6f7" />
         <title>Community platform</title>
         <Meta />
         <Links />

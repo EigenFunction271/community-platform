@@ -1,3 +1,5 @@
+import { eventTemplateIds } from "@openforum/events";
+import { useConfig } from "./config.ts";
 import { test, expect, type Page } from "@playwright/test";
 async function event(
   page: Page,
@@ -45,25 +47,11 @@ function card(page: Page, title: string) {
 test("setup modules support linked event archives with projects, readings, and feedback", async ({
   page,
 }) => {
+  await useConfig(page, {
+    modules: ["sessions", "readings", "feedback"],
+    eventTemplates: eventTemplateIds.filter((id) => id !== "social"),
+  });
   await page.goto("/");
-  await page.getByRole("button", { name: /Choose modules/ }).click();
-  for (const name of [
-    "Linked sessions",
-    "Readings and shared notes",
-    "Event feedback",
-  ])
-    await page.getByRole("switch", { name, exact: true }).check();
-  await page
-    .getByRole("checkbox", {
-      name: "Offer Social gathering and roundtable",
-      exact: true,
-    })
-    .uncheck();
-  await page.getByRole("button", { name: /Review and launch/ }).click();
-  await page
-    .getByRole("button", { name: "Save local preview", exact: true })
-    .click();
-  await expect(page.getByRole("status")).toContainText("No site was deployed");
   await page.getByRole("link", { name: "Events", exact: true }).click();
   await expect(
     page

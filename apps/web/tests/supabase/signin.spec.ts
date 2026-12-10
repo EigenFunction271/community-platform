@@ -8,6 +8,11 @@ import { randomBytes, createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
+import {
+  defaultConfig,
+  toggleModule,
+  validateConfig,
+} from "../../src/modules.ts";
 const root = new URL("../../../../", import.meta.url);
 const s = JSON.parse(
   readFileSync(new URL(".setup/supabase-status.json", root), "utf8"),
@@ -151,33 +156,23 @@ test("Supabase email sign-in, owner setup, profiles, events, and reviewed Luma C
       .getByRole("button", { name: "Set up owner access", exact: true })
       .click();
   }
-  await page.getByRole("link", { name: "Site setup", exact: true }).click();
-  await page.getByRole("button", { name: /Starting template/ }).click();
-  await page
-    .getByRole("button", { name: "Use Rainforest style", exact: true })
-    .click();
-  await page.getByRole("button", { name: /Choose modules/ }).click();
-  await page
-    .getByRole("switch", { name: "Profile exchange", exact: true })
-    .check();
-  for (const name of [
-    "Events and participation",
-    "Projects",
-    "Linked sessions",
-    "Readings and shared notes",
-    "Event feedback",
-  ])
-    await page.getByRole("switch", { name, exact: true }).check();
-  await page.getByRole("button", { name: /Review and launch/ }).click();
-  await page
-    .getByRole("button", { name: "Publish community settings", exact: true })
-    .click();
-  await expect(page.getByRole("status")).toContainText("published");
+  // What `npm run config:apply` does, through the test stack's database URL.
+  let config = defaultConfig();
+  for (const id of [
+    "engagement",
+    "profile-exchange",
+    "events",
+    "projects",
+    "sessions",
+    "readings",
+    "feedback",
+  ] as const)
+    config = toggleModule(config, id, true);
+  const literal = JSON.stringify(validateConfig(config)).replaceAll("'", "''");
+  sql(`select private.platform_apply('${literal}'::jsonb);`);
   await page.reload();
   await page.getByRole("link", { name: "Site setup", exact: true }).click();
-  await expect(
-    page.getByRole("button", { name: "Use Rainforest style", exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".module-card.on")).toHaveCount(8);
   await edgeProbe(page, request, 400, "Set the server Luma key");
   await page.getByRole("link", { name: "My profile", exact: true }).click();
   await page
@@ -530,6 +525,20 @@ test("Supabase email sign-in, owner setup, profiles, events, and reviewed Luma C
   await expect(
     memberSpace.getByRole("heading", { name: readingTitle, exact: true }),
   ).toBeVisible();
+  await member.getByRole("link", { name: "Working on", exact: true }).click();
+  const privateUpdate = `Private engagement ${Date.now()}`;
+  await member
+    .getByLabel("What are you working on?", { exact: true })
+    .fill(privateUpdate);
+  await member
+    .getByLabel("Who sees this", { exact: true })
+    .selectOption("private");
+  await member
+    .getByRole("button", { name: "Post update", exact: true })
+    .click();
+  await expect(member.getByText(privateUpdate, { exact: true })).toBeVisible();
+  await member.reload();
+  await expect(member.getByText(privateUpdate, { exact: true })).toBeVisible();
   const anon = createClient(s.API_URL, s.PUBLISHABLE_KEY ?? s.ANON_KEY, {
     auth: { persistSession: false },
   });
@@ -596,6 +605,7 @@ test("Supabase email sign-in, owner setup, profiles, events, and reviewed Luma C
   await expect(
     member.getByRole("button", { name: "Sign in", exact: true }),
   ).toBeVisible();
+  await expect(member.getByText(privateUpdate, { exact: true })).toHaveCount(0);
   await member.reload();
   await expect(
     member.getByRole("button", { name: "Sign out", exact: true }),
@@ -613,10 +623,27 @@ test("Supabase email sign-in, owner setup, profiles, events, and reviewed Luma C
     fullPage: true,
   });
   await page.setViewportSize({ width: 390, height: 844 });
+  const overflow = await page.evaluate(() =>
+    [...document.querySelectorAll("body *")]
+      .filter((el) => {
+        const box = el.getBoundingClientRect();
+        return (
+          box.right > innerWidth + 1 &&
+          getComputedStyle(el).position !== "absolute"
+        );
+      })
+      .map((el) => ({
+        tag: el.tagName,
+        class: el.className,
+        width: el.getBoundingClientRect().width,
+      }))
+      .slice(0, 20),
+  );
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
+    JSON.stringify(overflow),
   ).toBe(true);
   await page.screenshot({
     path: "test-results/supabase-roster-mobile.png",

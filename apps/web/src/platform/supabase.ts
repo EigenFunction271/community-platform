@@ -4,8 +4,8 @@ import type {
   EventNotePage,
 } from "@openforum/event-spaces";
 import { validateSnapshot, type ProfileImportReceipt } from "@openforum/core";
+import type { EngagementState } from "@openforum/engagement";
 import { createClient } from "@supabase/supabase-js";
-import { validateConfig } from "../modules.ts";
 import type { Access, Platform, SiteState } from "./contracts.ts";
 import type { FeatureState } from "./features.ts";
 import {
@@ -39,6 +39,17 @@ export function supabasePlatform(url: string, key: string): Platform {
     if (error) throw new Error(error.message);
     return data as T;
   }
+  async function invoke<T>(name: string, body: Record<string, unknown>, fallback: string) {
+    const { data, error } = await client.functions.invoke(name, { body });
+    if (error) {
+      const detail =
+        error.context instanceof Response
+          ? await error.context.json().catch(() => null)
+          : null;
+      throw new Error(detail?.error ?? fallback);
+    }
+    return data as T;
+  }
   return {
     mode: "connected",
     access: async () => {
@@ -49,13 +60,6 @@ export function supabasePlatform(url: string, key: string): Platform {
       };
     },
     load: () => rpc<SiteState | null>("community_load"),
-    async save(config, revision, publish) {
-      return rpc<SiteState>("community_save", {
-        p_config: validateConfig(config),
-        p_revision: revision,
-        p_publish: publish,
-      });
-    },
     bootstrap: async (secret) => {
       await rpc("community_bootstrap", { p_secret: secret });
     },
@@ -102,22 +106,12 @@ export function supabasePlatform(url: string, key: string): Platform {
         p_complete: complete,
       });
     },
-    async previewLumaApi(eventId, sourceEventId) {
-      const { data, error } = await client.functions.invoke("luma", {
-        body: { eventId, sourceEventId },
-      });
-      if (error) {
-        const detail =
-          error.context instanceof Response
-            ? await error.context.json().catch(() => null)
-            : null;
-        throw new Error(
-          detail?.error ??
-            "Luma preview failed. Check the server connection and event ownership.",
-        );
-      }
-      return data as ImportPreview;
-    },
+    previewLumaApi: (eventId, sourceEventId) =>
+      invoke<ImportPreview>(
+        "luma",
+        { eventId, sourceEventId },
+        "Luma preview failed. Check the server connection and event ownership.",
+      ),
     importProfile: (request) =>
       rpc<ProfileImportReceipt>("community_profile_import", {
         p_request: { ...request, snapshot: validateSnapshot(request.snapshot) },
@@ -143,6 +137,15 @@ export function supabasePlatform(url: string, key: string): Platform {
         p_revision: revision,
       });
     },
+    engagement: () => rpc<EngagementState>("community_engagement"),
+    engagementCommand: (command) =>
+      rpc("community_engagement_command", { p_command: command }),
+    engagementAdmin: (action) =>
+      invoke(
+        "engagement-admin",
+        { action },
+        "The engagement function failed. Check that it is deployed and its secrets are set.",
+      ),
     applyImport: (id) =>
       rpc<ImportReceipt>("community_luma_apply", { p_batch_id: id }),
   };

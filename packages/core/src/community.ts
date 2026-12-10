@@ -1,10 +1,8 @@
-import { appearanceIds, type AppearanceId } from "./appearance.ts";
 import type { ModuleRegistry } from "./modules.ts";
 export const presets = ["supabase"] as const;
 export type Preset = (typeof presets)[number];
 export type CommunityConfig = {
   version: 1;
-  appearance?: AppearanceId;
   // ponytail: owned and validated by the @openforum/events manifest; typed
   // here until community config is split per module.
   eventTemplates?: string[];
@@ -32,7 +30,6 @@ export const configFields = [
   "membership",
   "profileQuestions",
   "modules",
-  "appearance",
 ] as const;
 export const templates: Record<
   CommunityConfig["template"],
@@ -73,7 +70,6 @@ export function defaultConfig(registry: ModuleRegistry): CommunityConfig {
       ...registry.manifests.map((m) => m.settings?.defaults?.() ?? {}),
     ),
     version: 1,
-    appearance: "highlands",
     preset: "supabase",
     template: "meetup-show-and-tell",
     name: "Our builder community",
@@ -96,7 +92,9 @@ export function validateConfig(
   value: unknown,
   registry: ModuleRegistry,
 ): CommunityConfig {
-  const c = object(value);
+  // ponytail: the landing page and its cover styles were removed; settings saved
+  // before then still carry `appearance`, so drop it instead of rejecting them.
+  const { appearance: _, ...c } = object(value);
   const keys: string[] = [
     ...configFields,
     ...registry.manifests.flatMap((m) => m.settings?.keys ?? []),
@@ -107,11 +105,6 @@ export function validateConfig(
     throw new Error("The backend preset does not match this installation.");
   if (!Object.hasOwn(templates, c.template as string))
     throw new Error("Choose a supported template.");
-  if (
-    c.appearance !== undefined &&
-    !appearanceIds.includes(c.appearance as AppearanceId)
-  )
-    throw new Error("Choose a supported visual style.");
   for (const [key, max] of [
     ["name", 80],
     ["description", 1000],
@@ -186,14 +179,31 @@ export function toggleModule(
   enabled: boolean,
   { ids, modules }: ModuleRegistry,
 ): CommunityConfig {
+  if (!modules[id]) throw new Error("Choose a supported module.");
   const next = new Set(c.modules);
   if (enabled) {
-    next.add(id);
-    for (const dep of modules[id].dependsOn) next.add(dep);
+    const add = (module: string) => {
+      if (next.has(module)) return;
+      next.add(module);
+      for (const dependency of modules[module].dependsOn) add(dependency);
+    };
+    // Walk dependencies even when this module was already enabled.
+    next.delete(id);
+    add(id);
   } else {
     next.delete(id);
-    for (const child of ids)
-      if (modules[child].dependsOn.includes(id)) next.delete(child);
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const child of ids)
+        if (
+          next.has(child) &&
+          modules[child].dependsOn.some((dep) => !next.has(dep))
+        ) {
+          next.delete(child);
+          changed = true;
+        }
+    }
   }
   return { ...c, modules: ids.filter((id) => next.has(id)) };
 }

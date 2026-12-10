@@ -14,6 +14,7 @@ export default [
     route("members", "routes/members.tsx"),
     route("profile", "routes/profile.tsx"),
     route("membership", "routes/membership.tsx"),
+    route("engagement", "routes/engagement.tsx"),
     route("events", "routes/events.tsx", [
       route(":eventId", "routes/event.tsx"),
     ]),

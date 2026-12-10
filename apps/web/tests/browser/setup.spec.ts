@@ -1,70 +1,49 @@
 import { test, expect } from "@playwright/test";
-test("configures a community, preserves the draft, and saves a local preview", async ({
+import { useConfig } from "./config.ts";
+test("site setup shows the modules and integrations from the config", async ({
   page,
 }) => {
-  await page.goto("/");
-  await page
-    .getByRole("button", { name: "Use Volcanic coast style", exact: true })
-    .click();
-  await expect(page.locator(".live-panel .community-cover")).toHaveAttribute(
-    "src",
-    "/images/volcanic-coast.webp",
-  );
+  await useConfig(page, { name: "Penang Builders" });
+  await page.goto("/setup");
   await expect(
-    page.getByRole("button", { name: /Meetup and Show & Tell/ }),
-  ).toHaveAttribute("aria-pressed", "true");
-  await page.screenshot({
-    path: "test-results/wizard-desktop.png",
-    fullPage: true,
-  });
-  await page
-    .getByRole("button", { name: /Build group Work on projects/ })
-    .click();
-  await page.getByRole("button", { name: /Continue/ }).click();
-  await page.getByLabel("Community name").fill("Penang Builders");
-  await page
-    .getByLabel("What brings your members together?")
-    .fill("We build useful tools and help each other.");
-  await page.getByRole("button", { name: /Continue/ }).click();
-  await page.getByRole("switch", { name: "Events and participation" }).check();
-  await page.getByRole("button", { name: "Save draft", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("Draft saved");
-  await page.reload();
-  await expect(
-    page.getByRole("button", { name: "Use Volcanic coast style", exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: /Review and launch/ }).click();
-  await expect(
-    page.getByRole("definition").filter({ hasText: "Penang Builders" }),
+    page.getByRole("heading", { name: "Modules and integrations" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Save local preview" }).click();
-  await expect(page.getByRole("status")).toContainText("No site was deployed");
-  await page.getByRole("link", { name: /Preview site/ }).click();
-  await expect(
-    page.getByRole("heading", { name: "Penang Builders" }),
-  ).toBeVisible();
-  await expect(page.locator(".community-cover")).toHaveAttribute(
-    "src",
-    "/images/volcanic-coast.webp",
-  );
+  await expect(page.getByText("community.config.json").first()).toBeVisible();
+  const card = (title: string) =>
+    page.locator(".module-card").filter({
+      has: page.getByRole("heading", { name: title, exact: true }),
+    });
+  await expect(card("Events and participation")).toContainText("On");
+  await expect(card("Engagement")).toContainText("Off");
+  await expect(page.locator(".connector-card").filter({ hasText: "Telegram" })).toBeVisible();
+  // Nothing to edit here: no form controls in the overview.
+  await expect(page.locator("main.overview").getByRole("textbox")).toHaveCount(0);
+  await page.screenshot({ path: "test-results/setup-desktop.png", fullPage: true });
+  // No landing page: the community opens on its first member page.
+  await page.getByRole("link", { name: /Open community/ }).click();
+  await expect(page).toHaveURL(/\/events$/);
+  await expect(page.getByRole("link", { name: "Penang Builders" })).toBeVisible();
 });
-test("mobile wizard has no horizontal overflow", async ({ page }) => {
+test("mobile setup has no horizontal overflow", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  await expect(page.getByRole("button", { name: /Continue/ })).toBeVisible();
+  await page.goto("/setup");
+  await expect(
+    page.getByRole("heading", { name: "Modules and integrations" }),
+  ).toBeVisible();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
   await page.screenshot({
-    path: "test-results/wizard-mobile.png",
+    path: "test-results/setup-mobile.png",
     fullPage: true,
   });
 });
 test("profile answers keep their question after the organizer changes the form", async ({
   page,
 }) => {
+  await useConfig(page);
   await page.goto("/");
   await page.getByRole("link", { name: "My profile", exact: true }).click();
   await page
@@ -81,12 +60,9 @@ test("profile answers keep their question after the organizer changes the form",
   await answer.fill("Original private answer");
   await page.getByRole("button", { name: "Save profile", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Profile saved");
-  await page.getByRole("link", { name: "Site setup", exact: true }).click();
-  await page.getByRole("button", { name: /Your community/ }).click();
-  await page.getByLabel("Profile questions").fill("A replacement question?");
-  await page.getByRole("button", { name: "Save draft", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("Draft saved");
-  await page.getByRole("link", { name: "My profile", exact: true }).click();
+  // The organizer replaces the questions in the config. Later init scripts win.
+  await useConfig(page, { profileQuestions: ["A replacement question?"] });
+  await page.reload();
   await expect(page.getByLabel("A replacement question?")).toHaveValue("");
   await expect(
     page.getByText("Earlier question. Your answer remains private."),
@@ -106,8 +82,9 @@ test("routes have their own URLs and server routes answer", async ({
   page,
   request,
 }) => {
+  await useConfig(page);
   await page.goto("/");
-  await expect(page).toHaveURL(/\/setup$/);
+  await expect(page).toHaveURL(/\/events$/);
   await page.getByRole("link", { name: "Members", exact: true }).click();
   await expect(page).toHaveURL(/\/members$/);
   await page.goto("/membership");

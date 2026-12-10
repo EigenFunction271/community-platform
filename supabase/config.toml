@@ -387,3 +387,17 @@ s3_secret_key = "env(S3_SECRET_KEY)"
 # The function verifies the bearer token with Auth.getUser before any owner operation.
 # CLI 2.x's legacy JWT gateway cannot verify asymmetric session tokens.
 verify_jwt = false
+
+# Chat webhooks authenticate with the platform's own signature or secret, not a Supabase JWT.
+[functions.telegram]
+verify_jwt = false
+
+[functions.discord]
+verify_jwt = false
+
+[functions.whatsapp]
+verify_jwt = false
+
+[functions.engagement-admin]
+# Verifies the bearer token with Auth.getUser before any owner action, like luma.
+verify_jwt = false

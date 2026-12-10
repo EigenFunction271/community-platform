@@ -1,31 +1,34 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { selectTemplate } from "@openforum/core";
 import { defaultConfig, toggleModule, validateConfig } from "../src/modules.ts";
 describe("community configuration boundary", () => {
-  it("accepts bundled styles, rejects arbitrary URLs, and preserves legacy settings", () => {
-    const config = defaultConfig();
-    for (const appearance of [
-      "studio",
-      "after-hours",
-      "field-notes",
-      "highlands",
-      "volcanic-coast",
-      "rainforest",
-    ])
-      expect(validateConfig({ ...config, appearance }).appearance).toBe(
-        appearance,
-      );
-    expect(() =>
-      validateConfig({
-        ...config,
-        appearance: "https://tracker.example/cover",
-      }),
-    ).toThrow("visual style");
-    expect(() => validateConfig({ ...config, appearance: null })).toThrow(
-      "visual style",
+  it("enables and disables transitive connector dependencies", () => {
+    const empty = { ...defaultConfig(), modules: [] };
+    const enabled = toggleModule(empty, "telegram", true);
+    expect(new Set(enabled.modules)).toEqual(
+      new Set(["profiles", "engagement", "telegram"]),
     );
-    const { appearance: _, ...legacy } = config;
-    expect(validateConfig(legacy).appearance).toBeUndefined();
+    expect(() => validateConfig(enabled)).not.toThrow();
+    expect(toggleModule(enabled, "profiles", false).modules).toEqual([]);
+  });
+  it("accepts the committed community.config.json", () => {
+    const file = JSON.parse(
+      readFileSync(
+        new URL("../../../community.config.json", import.meta.url),
+        "utf8",
+      ),
+    );
+    expect(validateConfig(file)).toEqual(file);
+  });
+  it("drops the removed appearance setting from older saved settings", () => {
+    const config = defaultConfig();
+    expect(validateConfig({ ...config, appearance: "studio" })).toEqual(
+      validateConfig(config),
+    );
+    expect("appearance" in validateConfig({ ...config, appearance: "x" })).toBe(
+      false,
+    );
   });
   it("uses Supabase by default and returns independent template choices", () => {
     const a = defaultConfig();

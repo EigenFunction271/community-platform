@@ -6,9 +6,10 @@ Each fork is one independent community installation with its own backend, accoun
 
 The repo is an npm workspace. `apps/web` is a React Router framework-mode app built with Vite. Shared rules live in versioned packages that export TypeScript source through `package.json` `exports`, with no build step:
 
-- `@openforum/core` (`packages/core`): community config and validation, appearance, members and profiles, the portable profile format, validation helpers, and the module manifest type and registry. It also declares the Profiles, Community email, and Profile exchange modules. Core never imports a module package.
+- `@openforum/core` (`packages/core`): community config and validation, members and profiles, the portable profile format, validation helpers, and the module manifest type and registry. It also declares the Profiles, Community email, and Profile exchange modules. Core never imports a module package.
 - `@openforum/events` (`packages/events`): events, registrations, event templates and plans, and the Events and Linked sessions modules. The Luma importer is at `@openforum/events/adapters/luma`.
 - `@openforum/event-spaces` (`packages/event-spaces`): project, reading, and feedback entries, and their modules.
+- `@openforum/engagement` (`packages/engagement`): the Engagement module and its chat connector modules, activity types, similar-member ranking, chat command parsing, and the WhatsApp export parser. See [engagement](engagement.md).
 
 `supabase/` stays at the repository root. The `luma` Edge Function resolves the packages through `supabase/functions/luma/deno.json`.
 
@@ -24,8 +25,8 @@ Each module is a `defineModule()` manifest: `id`, `title`, `description`, `depen
 
 | URL                     | Route module         | Screen                                                  |
 | ----------------------- | -------------------- | ------------------------------------------------------- |
-| `/`                     | `routes/home.tsx`    | Community home. A new owner with no saved settings goes to `/setup`. |
-| `/setup`                | `routes/setup.tsx`   | Site setup wizard (owner)                               |
+| `/`                     | `routes/home.tsx`    | No landing page. Opens the first enabled member page (Working on, Events, then Members). A new owner with no saved settings goes to `/setup`. |
+| `/setup`                | `routes/setup.tsx`   | Site setup (owner): read-only list of modules and integrations from `community.config.json` |
 | `/members`              | `routes/members.tsx` | Member directory                                        |
 | `/profile`              | `routes/profile.tsx` | My profile and profile exchange                         |
 | `/membership`           | `routes/membership.tsx` | Membership review (owner)                            |
@@ -37,11 +38,11 @@ Each module is a `defineModule()` manifest: `id`, `title`, `description`, `depen
 
 ## Platform contract
 
-The app uses a small Platform contract for access, settings reads, draft and publish writes, owner setup, sign-in, member tools, event spaces, and import preview/apply. Provider SDKs stay in `apps/web/src/platform/`. Supabase is the only connected backend; it loads through a separate browser bundle. The aggregate member and event feature query in `apps/web/src/platform/features.ts` still spans modules and should be split per module later.
+The app uses a small Platform contract for access, settings reads, owner setup, sign-in, member tools, event spaces, and import preview/apply. Provider SDKs stay in `apps/web/src/platform/`. Supabase is the only connected backend; it loads through a separate browser bundle. The aggregate member and event feature query in `apps/web/src/platform/features.ts` still spans modules and should be split per module later.
 
 `@openforum/core` validates settings in the browser. Supabase repeats the database trust boundary in SQL. Tests must keep these rules aligned.
 
-Draft and published configurations are separate copies. An owner can read the current draft. A public request sees only the published copy. Every save checks a revision to prevent overwriting another tab's changes.
+Settings live in `community.config.json`. `npm run config:check` validates it with the same core validator the app uses. `npm run config:apply` publishes it with the project's secret key through `community_apply_config`, which only the service role can call; the database validates it again. Preview mode reads the file directly. The owner's older `community_save` function remains in the database for compatibility, but the app no longer calls it. A public request sees only the published copy.
 
 Profile and event commands enforce current identity, role, and module settings on the backend. Published module settings control member access. Profile answers and imported emails never enter public projections. Members must opt in to each public profile field. Registration, source check-in, local check-in, and organizer confirmation are separate states.
 
@@ -82,3 +83,14 @@ Authors can edit their own entries while the normal event, membership, and tool 
 Event entries persist after an event's end date or cancellation. They do not alter registration, check-in, attendance confirmation, or contribution credit. Event project entries are the implemented project feature. A standalone project directory and administration workflow remain future work.
 
 Preview mode keeps these records in browser storage for one synthetic owner. It cannot verify multiple-user permissions. Connected installations use Supabase and never fall back to preview storage. See [event spaces](event-spaces.md) for organizer-facing instructions and [local verification](testing.md) for the checks.
+
+## Engagement and chat connectors
+
+`supabase/migrations/20261206140000_engagement.sql` adds four private tables:
+
+- `private.activity`: an append-only log with source, kind (`verified`, `self_reported`, `inferred`) and visibility.
+- `private.chat_links`: one linked account per member and source.
+- `private.link_codes`: hashed one-time codes.
+- `private.chat_inbox`: messages waiting to be summarised.
+
+Members call `community_engagement` and `community_engagement_command`. The webhooks and `engagement-admin` use service-role-only wrappers (`community_chat_link`, `community_chat_ingest`, `community_engagement_inbox`, `community_engagement_infer`, `community_whatsapp_recipients`) after they check the platform's signature or the owner's session. The database drops messages from unlinked or inactive senders and from disabled connectors. Inferred signals start private. Provider calls (Telegram, Discord, Meta Graph, Anthropic or OpenAI) stay in `supabase/functions/`. See [engagement](engagement.md).

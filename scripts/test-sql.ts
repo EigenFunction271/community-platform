@@ -1,7 +1,7 @@
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 const directory = mkdtempSync(join(tmpdir(), "community-sql-"));
 function run(cmd: string, args: string[], input?: string) {
   const result = spawnSync(cmd, args, { encoding: "utf8", input });
@@ -51,10 +51,73 @@ try {
     ${readFileSync(new URL("../tests/sql/portable.sql", import.meta.url), "utf8")}
     ${readFileSync(new URL("../tests/sql/event-space.sql", import.meta.url), "utf8")}
     ${readFileSync(new URL("../tests/sql/appearance.sql", import.meta.url), "utf8")}
+    ${readFileSync(new URL("../tests/sql/engagement.sql", import.meta.url), "utf8")}
+    ${readFileSync(new URL("../tests/sql/config-file.sql", import.meta.url), "utf8")}
+    ${readFileSync(new URL("../tests/sql/engagement-review.sql", import.meta.url), "utf8")}
   `,
   );
+  // Hold an UPDATE briefly so both publishers reach the same revision without the lock.
+  const args = [
+    "-h",
+    directory,
+    "-p",
+    "55483",
+    "-d",
+    "postgres",
+    "-v",
+    "ON_ERROR_STOP=1",
+    "-At",
+  ];
+  const before = Number(
+    run("psql", [
+      ...args,
+      "-c",
+      "select revision from private.community_settings where singleton;",
+    ]).trim(),
+  );
+  const config = run("psql", [
+    ...args,
+    "-c",
+    "select config from private.community_settings where singleton;",
+  ])
+    .trim()
+    .replaceAll("'", "''");
+  run(
+    "psql",
+    args,
+    `create function private.test_pause_config() returns trigger language plpgsql as $$ begin perform pg_sleep(0.2); return new; end; $$;
+    create trigger test_pause_config before update on private.community_settings for each row execute function private.test_pause_config();`,
+  );
+  await Promise.all(
+    [0, 1].map(
+      () =>
+        new Promise<void>((resolve, reject) => {
+          const child = spawn("psql", args, {
+            stdio: ["pipe", "ignore", "pipe"],
+          });
+          let error = "";
+          child.stderr.on("data", (data) => (error += data));
+          child.on("error", reject);
+          child.on("exit", (code) =>
+            code === 0 ? resolve() : reject(new Error(error)),
+          );
+          child.stdin.end(
+            `set role service_role; select public.community_apply_config('${config}'::jsonb);`,
+          );
+        }),
+    ),
+  );
+  const after = Number(
+    run("psql", [
+      ...args,
+      "-c",
+      "select revision from private.community_settings where singleton;",
+    ]).trim(),
+  );
+  if (after !== before + 2)
+    throw new Error("Concurrent configuration publications lost a revision.");
   console.log(
-    "PASS: Postgres settings, membership, privacy, events, attendance, reviewed imports, event spaces, note audiences, and permissions.",
+    "PASS: Postgres settings, membership, privacy, events, attendance, reviewed imports, event spaces, note audiences, engagement, chat links, config file apply, and permissions.",
   );
   console.log(
     "Supabase Auth and PostgREST were simulated at the database boundary, not exercised as live services.",

@@ -1,18 +1,8 @@
-# Browser setup
+# For organizers
 
-The first build lets you try community setup without any accounts. A developer must start the local app with the steps in the README. A packaged installer is still planned.
+Your community's settings live in one file, `community.config.json`: the name, who can join, the profile questions, and which modules are on. You don't edit it in the browser. Give your coding agent [the agent quickstart](agent.md) and answer its four questions. The agent edits the file, checks it, and publishes it.
 
-1. Open the local app address.
-2. Choose Meetup and Show & Tell or Build group.
-3. Enter the community name and description.
-4. Set the time zone, date language, colour, and profile questions.
-5. Choose modules. Disabling profiles also disables modules that need profiles.
-6. Choose **Event templates available to organizers**. The six formats include build sessions, paper clubs, creative jams, workshops, hackathons, and social gatherings.
-7. Read the connection cards. Luma imports are available in Events. AISEA and Malaysian.AI can exchange snapshot files after their source export updates are installed.
-8. Review the settings.
-9. Save a draft or save a local preview.
-
-The right panel shows example content. A real community site starts empty. Download settings to keep a non-secret copy.
+To see the result, open **Site setup**. It lists every module and integration and shows which are on. To change something, ask your agent.
 
 For a connected site, follow the selected provider guide. You will need access to that provider's dashboard. Sign in with a verified account and use the installation secret to establish owner access. Merely signing in does not make you an owner.
 
@@ -22,4 +12,4 @@ In Events, choose an **Event template** and select **Apply template defaults**. 
 
 Project and reading entries start Private. Feedback starts visible to Organizers. You can change the audience before you select **Save event entry**. The owner cannot read another member's Private entry. See [event spaces](../event-spaces.md) for access rules, linked sessions, and content limits.
 
-For member snapshots, enable Profile exchange and save a local preview or publish connected settings. Members can then choose fields under My profile → Take your profile with you. Follow the [portable profile guide](../portable-profiles.md). Each community keeps its own copy.
+For member snapshots, ask your agent to turn on Profile exchange. Members can then choose fields under My profile → Take your profile with you. Follow the [portable profile guide](../portable-profiles.md). Each community keeps its own copy.

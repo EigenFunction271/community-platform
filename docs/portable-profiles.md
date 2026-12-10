@@ -8,8 +8,8 @@ Version 1 copies selected profile fields. Each community keeps its own copy. Lat
 
 1. Set up the fork's own backend and hosting with the [agent quickstart](quickstart/agent.md).
 2. Apply all Supabase migrations in order.
-3. Open Site setup and enable Member profiles and Profile exchange.
-4. Publish the community settings.
+3. Add `profiles` and `profile-exchange` to `modules` in `community.config.json`.
+4. Run `npm run config:apply`.
 5. Test the member flow below with synthetic accounts.
 
 Exchange is off in the initial templates. Owners decide whether to enable it. Every import checks the current published module settings on the backend. An owner cannot use an import request to select another member.
@@ -85,4 +85,4 @@ The source type can be `community-platform`, `aisea`, or `malaysian-ai`. The sou
 
 A file can include displayName, bio, website, github, and answers. Each answer has exactly question and value. Unknown fields and unsupported versions are rejected. Limits are 32 KB per file, 80 characters per name, 2,000 per biography, 500 per HTTPS link, and 12 answers with 160-character questions and 1,000-character values. Export times use UTC and years 2000–2100. Website and GitHub can be empty to clear them. Links cannot contain credentials. Auth provider IDs never enter the file.
 
-This release does not include live profile fetch, share links, OAuth federation, automatic sync, project transport, or portable attendance evidence. A later protocol can add these through an explicit new version.
+This release does not include live profile fetch, share links, OAuth federation, automatic sync, project transport, or portable attendance evidence. A later protocol can add these through an explicit new version. The signed version 2 draft is in [protocol.md](protocol.md).

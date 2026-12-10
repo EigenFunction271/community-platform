@@ -1,18 +1,9 @@
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { useConfig } from "./config.ts";
 async function community(page: Page, name: string) {
+  await useConfig(page, { name, modules: ["profile-exchange"] });
   await page.goto("http://127.0.0.1:5173/");
-  await page.getByRole("button", { name: /Your community/ }).click();
-  await page.getByLabel("Community name", { exact: true }).fill(name);
-  await page.getByRole("button", { name: /Choose modules/ }).click();
-  await page
-    .getByRole("switch", { name: "Profile exchange", exact: true })
-    .check();
-  await page.getByRole("button", { name: /Review and launch/ }).click();
-  await page
-    .getByRole("button", { name: "Save local preview", exact: true })
-    .click();
-  await expect(page.getByRole("status")).toContainText("No site was deployed");
   await page.getByRole("link", { name: "My profile", exact: true }).click();
   await page
     .getByRole("button", { name: "Join community", exact: true })

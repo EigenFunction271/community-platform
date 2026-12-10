@@ -35,7 +35,7 @@ Do not reset an existing database. This migration uses its own private schema an
 3. Start the app and sign in through email.
 4. Open the verification link in the same browser that requested it. The app updates access after sign-in.
 5. Enter the value from `.bootstrap-secret` in the owner setup form.
-6. Save a draft and test anonymous access.
+6. Set `SUPABASE_SECRET_KEY` outside any `VITE_` variable and run `npm run config:apply`. Test anonymous access to the published settings.
 
 The server checks the verified Auth account and the secret hash. Owner claiming is atomic and consumes the stored hash. Another account cannot claim it again.
 

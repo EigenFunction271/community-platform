@@ -12,6 +12,13 @@ import {
   projectsModule,
   readingsModule,
 } from "@openforum/event-spaces";
+import {
+  discordModule,
+  engagementModule,
+  telegramModule,
+  whatsappCheckinModule,
+  whatsappExportModule,
+} from "@openforum/engagement";
 
 // Order is the display and storage order of module IDs.
 export const registry = createRegistry([
@@ -23,6 +30,11 @@ export const registry = createRegistry([
   sessionsModule,
   readingsModule,
   feedbackModule,
+  engagementModule,
+  telegramModule,
+  discordModule,
+  whatsappCheckinModule,
+  whatsappExportModule,
 ]);
 export const { ids: moduleIds, modules } = registry;
 export const defaultConfig = () => core.defaultConfig(registry);

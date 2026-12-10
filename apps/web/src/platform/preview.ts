@@ -1,43 +1,35 @@
-import { validateConfig } from "../modules.ts";
 import type { Platform, SiteState } from "./contracts.ts";
 import { previewFeatures } from "./preview-features.ts";
+import { previewEngagement } from "./preview-engagement.ts";
+import { validateConfig } from "../modules.ts";
+import fileConfig from "../../../../community.config.json" with { type: "json" };
+
+/** Browser tests store their own settings here so a fork's file cannot break them. */
+export const previewSettingsKey = "community-platform.preview.v2.supabase";
 
 export function previewPlatform(): Platform {
-  const key = `community-platform.preview.v1.supabase`;
-  function read(): SiteState | null {
-    const raw = localStorage.getItem(key);
-    if (!raw) return null;
-    const state = JSON.parse(raw) as SiteState;
-    validateConfig(state.config);
-    if (
-      !Number.isSafeInteger(state.revision) ||
-      state.revision < 1 ||
-      typeof state.published !== "boolean"
-    )
-      throw new Error(
-        "The saved preview is invalid. Clear this site’s preview storage to restart.",
-      );
-    return state;
+  // Preview shows community.config.json as published, unless a test stored settings.
+  function read(): SiteState {
+    const raw = localStorage.getItem(previewSettingsKey);
+    return {
+      config: validateConfig(raw ? JSON.parse(raw) : fileConfig),
+      revision: 1,
+      published: true,
+    };
   }
   return {
     ...previewFeatures(read),
+    ...previewEngagement(
+      () => read().config,
+      () =>
+        JSON.parse(
+          localStorage.getItem("community-platform.features.v1.supabase") ??
+            "{}",
+        ).me?.status === "active",
+    ),
     mode: "preview",
     access: async () => ({ signedIn: true, owner: true, initialized: true }),
     load: async () => read(),
-    async save(config, revision, published) {
-      const previous = read();
-      if ((previous?.revision ?? 0) !== revision)
-        throw new Error(
-          "Settings changed in another tab. Reload before saving.",
-        );
-      const state = {
-        config: validateConfig(config),
-        revision: revision + 1,
-        published: published || previous?.published === true,
-      };
-      localStorage.setItem(key, JSON.stringify(state));
-      return state;
-    },
     async bootstrap() {
       throw new Error("Preview mode has no backend owner.");
     },
